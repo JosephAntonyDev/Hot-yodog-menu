@@ -20,3 +20,65 @@
 @media(max-width:850px){.download-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body{padding:0;background:white}.menu-sheet{border:0;box-shadow:none;max-width:none;padding:15mm}.opening{-webkit-print-color-adjust:exact;print-color-adjust:exact}.menu-columns,.service{break-inside:avoid}footer a,.skip{display:none}}
+
+/* ═════ Temporadas ═════
+   html[data-temporada="navidad"] activa lo navideño (temporada.mjs decide con
+   cuál abre la web). Todo queda aquí para reutilizarlo o mejorarlo cada año. */
+.solo-navidad{display:none!important}
+html[data-temporada=navidad] .design-switch .solo-navidad{display:inline-flex!important}
+.season-group button{display:inline-flex;align-items:center;gap:7px;padding-left:8px}
+.season-group img{width:24px;height:24px;background:#fff;border-radius:50%}
+.season-group button[data-season=navidad]{border-color:#1f5a3d;color:#1f5a3d}
+.season-group button[data-season=navidad][aria-pressed=true]{background:#1f5a3d;border-color:#1f5a3d;color:#fff}
+
+/* Navidad: nieve de fondo, focos arriba de la hoja y saludo. */
+html[data-temporada=navidad] body{background:url('assets/navidad/nieve-azul.svg') 0 0/360px,var(--sand)}
+html[data-temporada=navidad] body.theme-white{background:url('assets/navidad/nieve-azul.svg') 0 0/360px,#fff}
+html[data-temporada=navidad] .menu-sheet{position:relative;padding-top:84px}
+html[data-temporada=navidad] .menu-sheet::before{content:"";position:absolute;inset:0 0 auto;height:78px;background:url('assets/navidad/focos.svg') center top/auto 78px repeat-x;pointer-events:none}
+html[data-temporada=navidad] .saludo{display:flex!important}
+.saludo{align-items:center;gap:10px;width:fit-content;margin:22px 0 0;padding:9px 18px;border-radius:999px;background:#1f5a3d;color:#fff5df;font:1.25rem/1.2 Lilita,sans-serif;letter-spacing:.01em}
+.saludo .copo{flex:none;color:#f2bd62}
+html[data-temporada=navidad] .opening{background-image:url('assets/navidad/nieve.svg');background-size:280px}
+html[data-temporada=navidad] .theme-red .opening,
+html[data-temporada=navidad] .theme-red.menu-page .opening{background-image:none}
+html[data-temporada=navidad] .theme-red .saludo{background:#fff;color:#a9322a}
+html[data-temporada=navidad] .theme-red .saludo .copo{color:#1f5a3d}
+
+/* Tema Pino (solo Navidad): verde pino, letras pan, precios dorados, promo roja. */
+.theme-pino{background:url('assets/navidad/nieve.svg') 0 0/360px,#173f2c!important}
+.theme-pino .menu-sheet{--paper:#1f5a3d;--ink:#fff5df;--muted:#e8dcc4;--line:#fff5df40;--red:#f2bd62;background:#1f5a3d;border-color:#1f5a3d}
+.theme-pino .opening{background-color:#a9322a;color:#fff5df}
+.theme-pino .offer-price{border-left-color:#fff5df55}
+.theme-pino .section-title{border-bottom-color:#fff5df}
+.theme-pino .saludo{background:#a9322a}
+.theme-pino .intro{display:block}
+.theme-pino .intro h1{font-size:clamp(2.1rem,5vw,3.4rem)}
+.theme-pino .intro p{margin-top:10px}
+.theme-pino .social-downloads,.theme-pino .design-switch{color:#fff5df}
+.theme-pino .design-switch>a,.theme-pino .switch-group>span,.theme-pino .social-downloads>p,.theme-pino .download-section-heading span,.theme-pino .season-hint{color:#e8dcc4}
+.theme-pino .design-switch button{background:#fff5df}
+.theme-pino .design-switch button[aria-pressed=true]{background:#a9322a;color:#fff}
+.theme-pino .download-section-heading h3{color:#fff5df}
+.theme-pino .download-grid article{color:var(--ink)}
+
+/* Descargas: solo las de la temporada elegida. */
+html:not([data-temporada=navidad]) .season-downloads[data-season=navidad],
+html[data-temporada=navidad] .season-downloads[data-season=normal]{display:none}
+.season-hint{margin-top:28px;color:var(--muted);font-size:.9rem}
+.download-grid .menu-link{margin:0 0 14px;font-size:.9rem;color:var(--muted)}
+.download-grid .menu-link a{display:inline;background:none;color:var(--red);padding:0;font-weight:650;text-underline-offset:3px}
+
+/* Páginas /menu/N (las abre el QR): solo la hoja. */
+.menu-page{min-height:100vh}
+
+@media(max-width:600px){
+  html[data-temporada=navidad] .menu-sheet{padding-top:70px}
+  html[data-temporada=navidad] .menu-sheet::before{height:64px;background-size:auto 64px}
+  .saludo{margin:18px auto 0;font-size:1.15rem}
+}
+@media print{
+  html[data-temporada=navidad] body{background:white}
+  html[data-temporada=navidad] .menu-sheet::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .saludo{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

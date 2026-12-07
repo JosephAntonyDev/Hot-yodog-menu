@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-MX">
+<html lang="es-MX" data-temporada="navidad">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,11 +14,17 @@
 <body>
   <a class="skip" href="#menu">Saltar al menú</a>
   <nav class="design-switch" aria-label="Diseño del menú" hidden>
+    <div class="switch-group season-group">
+      <span>Temporada</span>
+      <button type="button" data-season="normal" aria-pressed="false"><img src="assets/simbolo-yoyo.svg" alt="" width="24" height="24">Normal</button>
+      <button type="button" data-season="navidad" aria-pressed="true"><img src="assets/navidad/simbolo-yoyo-navidad.svg" alt="" width="24" height="24">Navidad</button>
+    </div>
     <div class="switch-group">
       <span>Diseño</span>
       <button type="button" data-theme="classic" aria-pressed="true">Clásico</button>
       <button type="button" data-theme="red" aria-pressed="false">Rojo y blanco</button>
       <button type="button" data-theme="white" aria-pressed="false">Blanco y rojo</button>
+      <button type="button" data-theme="pino" aria-pressed="false" class="solo-navidad">Pino</button>
     </div>
     <div class="switch-group">
       <span>Promoción</span>
@@ -27,11 +33,12 @@
     </div>
     <a href="#descargas">Descargar imágenes ↓</a>
   </nav>
-  <div class="menu-sheet">
+  <!-- HOJA --><div class="menu-sheet">
     <header class="masthead">
-      <img src="assets/logo-principal.svg" width="1080" height="300" alt="Hot Yo’dog · Hot dogs al vapor estilo Tapachula">
+      <img src="assets/navidad/logo-navidad.svg" width="1080" height="300" alt="Hot Yo’dog · Hot dogs al vapor estilo Tapachula">
       <div class="edition"><span>NUESTRA CARTA</span><span>Al vapor. Con carácter.</span></div>
     </header>
+    <p class="saludo solo-navidad"><svg class="copo" viewBox="-12 -12 24 24" width="20" height="20" aria-hidden="true"><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5M-3-8.5L0-6L3-8.5M-3 8.5L0 6L3 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>¡Felices fiestas!<svg class="copo" viewBox="-12 -12 24 24" width="20" height="20" aria-hidden="true"><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5M-3-8.5L0-6L3-8.5M-3 8.5L0 6L3 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
     <main id="menu">
       <div class="intro"><h1>¿Qué se te antoja?</h1><p>El sabor de Tapachula, entre dos panes.</p></div>
       <aside class="opening" aria-labelledby="promo-title">
@@ -44,7 +51,7 @@
           <article class="menu-item"><div class="item-line"><h3>Tradicional</h3><span class="price" aria-label="35 pesos">$35</span></div><p>Salchicha, jamón, tomate y cebolla.</p></article>
           <article class="menu-item"><div class="item-line"><h3>Combinado</h3><span class="price" aria-label="45 pesos">$45</span></div><p>Salchicha, jamón, pollo, tomate y cebolla.</p></article>
           <article class="menu-item"><div class="item-line"><h3>Hot dog especial</h3><span class="price" aria-label="55 pesos">$55</span></div><p>Jamón, salchicha, pollo, quesillo, tomate y cebolla.</p></article>
-          <div class="signature"><img src="assets/simbolo-yoyo.svg" width="240" height="240" alt="" aria-hidden="true"><p>Hechos al vapor.<br><strong>Con el carácter de Yoyo.</strong></p></div>
+          <div class="signature"><img src="assets/navidad/simbolo-yoyo-navidad.svg" width="240" height="240" alt="" aria-hidden="true"><p>Hechos al vapor.<br><strong>Con el carácter de Yoyo.</strong></p></div>
         </section>
         <section aria-labelledby="drinks-title" class="drinks">
           <div class="section-title"><span class="section-number">02</span><h2 id="drinks-title">Para acompañar</h2></div>
@@ -64,28 +71,43 @@
       </section>
     </main>
     <footer><span>HOT YO’DOG</span><span>De Tapachula, con sabor.</span><a href="#menu">Volver al menú ↑</a></footer>
-  </div>
+  </div><!-- /HOJA -->
+  <!-- DESCARGAS: lo escribe generate-social.mjs -->
   <section class="social-downloads" id="descargas" aria-labelledby="downloads-title">
     <h2 id="downloads-title">El menú, listo para compartir.</h2>
-    <p>Formatos en PNG de alta resolución · 1080 × 1920 px · Para historias y estados.</p>
-    <div class="download-section-heading">
-      <h3>Con Promoción Especial</h3>
-      <span>Hot dog combinado + Coca-Cola de vidrio por $70</span>
-    </div>
+    <p>PNG de 1080 × 1920 px para historias y estados. Cada imagen trae un QR que abre ese mismo menú en línea.</p>
+    <div class="season-downloads" data-season="navidad">
+    <div class="download-section-heading"><h3>Navidad · Con promoción especial</h3><span>Yoyo con gorro, focos y nieve · Hot dog combinado + Coca-Cola de vidrio por $70</span></div>
     <div class="download-grid">
-      <article><img src="downloads/menu-clasico-preview.webp" width="324" height="576" loading="lazy" alt="Menú clásico en crema con precios, promoción y horario"><h4>Clásico</h4><a href="downloads/menu-clasico.png" download="hot-yodog-menu-clasico-promo.png">Descargar con promo ↓</a></article>
-      <article><img src="downloads/menu-rojo-blanco-preview.webp" width="324" height="576" loading="lazy" alt="Menú rojo y blanco con precios, promoción y horario"><h4>Rojo y blanco</h4><a href="downloads/menu-rojo-blanco.png" download="hot-yodog-menu-rojo-blanco-promo.png">Descargar con promo ↓</a></article>
-      <article><img src="downloads/menu-blanco-rojo-preview.webp" width="324" height="576" loading="lazy" alt="Menú de fondo blanco con promoción roja, precios y horario"><h4>Blanco y rojo</h4><a href="downloads/menu-blanco-rojo.png" download="hot-yodog-menu-blanco-rojo-promo.png">Descargar con promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-pino-preview.webp" width="324" height="576" loading="lazy" alt="Menú pino navideño con promoción, precios, horario y QR"><h4>Pino navideño</h4><p class="menu-link">Menú 7 · <a href="/menu/7">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-pino.png" download="hot-yodog-menu-navidad-pino.png">Descargar con promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-clasico-preview.webp" width="324" height="576" loading="lazy" alt="Menú clásico navideño con promoción, precios, horario y QR"><h4>Clásico navideño</h4><p class="menu-link">Menú 8 · <a href="/menu/8">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-clasico.png" download="hot-yodog-menu-navidad-clasico.png">Descargar con promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-rojo-blanco-preview.webp" width="324" height="576" loading="lazy" alt="Menú rojo y blanco navideño con promoción, precios, horario y QR"><h4>Rojo y blanco navideño</h4><p class="menu-link">Menú 9 · <a href="/menu/9">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-rojo-blanco.png" download="hot-yodog-menu-navidad-rojo-blanco.png">Descargar con promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-blanco-rojo-preview.webp" width="324" height="576" loading="lazy" alt="Menú blanco y rojo navideño con promoción, precios, horario y QR"><h4>Blanco y rojo navideño</h4><p class="menu-link">Menú 10 · <a href="/menu/10">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-blanco-rojo.png" download="hot-yodog-menu-navidad-blanco-rojo.png">Descargar con promo ↓</a></article>
     </div>
-    <div class="download-section-heading">
-      <h3>Carta Regular (Sin Promoción)</h3>
-      <span>Menú tradicional permanente con sello de autenticidad de Yoyo</span>
-    </div>
+    <div class="download-section-heading"><h3>Navidad · Carta regular (sin promoción)</h3><span>Para toda la temporada, del 1 de diciembre al 6 de enero</span></div>
     <div class="download-grid">
-      <article><img src="downloads/menu-clasico-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú clásico en crema sin promoción, carta regular y horario"><h4>Clásico (Sin promo)</h4><a href="downloads/menu-clasico-sin-promo.png" download="hot-yodog-menu-clasico-sin-promo.png">Descargar sin promo ↓</a></article>
-      <article><img src="downloads/menu-rojo-blanco-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú rojo y blanco sin promoción, carta regular y horario"><h4>Rojo y blanco (Sin promo)</h4><a href="downloads/menu-rojo-blanco-sin-promo.png" download="hot-yodog-menu-rojo-blanco-sin-promo.png">Descargar sin promo ↓</a></article>
-      <article><img src="downloads/menu-blanco-rojo-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú blanco y rojo sin promoción, carta regular y horario"><h4>Blanco y rojo (Sin promo)</h4><a href="downloads/menu-blanco-rojo-sin-promo.png" download="hot-yodog-menu-blanco-rojo-sin-promo.png">Descargar sin promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-pino-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú pino navideño sin promoción, precios, horario y QR"><h4>Pino navideño (sin promo)</h4><p class="menu-link">Menú 11 · <a href="/menu/11">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-pino-sin-promo.png" download="hot-yodog-menu-navidad-pino-sin-promo.png">Descargar sin promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-clasico-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú clásico navideño sin promoción, precios, horario y QR"><h4>Clásico navideño (sin promo)</h4><p class="menu-link">Menú 12 · <a href="/menu/12">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-clasico-sin-promo.png" download="hot-yodog-menu-navidad-clasico-sin-promo.png">Descargar sin promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-rojo-blanco-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú rojo y blanco navideño sin promoción, precios, horario y QR"><h4>Rojo y blanco navideño (sin promo)</h4><p class="menu-link">Menú 13 · <a href="/menu/13">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-rojo-blanco-sin-promo.png" download="hot-yodog-menu-navidad-rojo-blanco-sin-promo.png">Descargar sin promo ↓</a></article>
+      <article><img src="downloads/menu-navidad-blanco-rojo-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú blanco y rojo navideño sin promoción, precios, horario y QR"><h4>Blanco y rojo navideño (sin promo)</h4><p class="menu-link">Menú 14 · <a href="/menu/14">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-navidad-blanco-rojo-sin-promo.png" download="hot-yodog-menu-navidad-blanco-rojo-sin-promo.png">Descargar sin promo ↓</a></article>
     </div>
+    </div>
+    <div class="season-downloads" data-season="normal">
+    <div class="download-section-heading"><h3>Con Promoción Especial</h3><span>Hot dog combinado + Coca-Cola de vidrio por $70</span></div>
+    <div class="download-grid">
+      <article><img src="downloads/menu-clasico-preview.webp" width="324" height="576" loading="lazy" alt="Menú clásico con promoción, precios, horario y QR"><h4>Clásico</h4><p class="menu-link">Menú 1 · <a href="/menu/1">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-clasico.png" download="hot-yodog-menu-clasico.png">Descargar con promo ↓</a></article>
+      <article><img src="downloads/menu-rojo-blanco-preview.webp" width="324" height="576" loading="lazy" alt="Menú rojo y blanco con promoción, precios, horario y QR"><h4>Rojo y blanco</h4><p class="menu-link">Menú 2 · <a href="/menu/2">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-rojo-blanco.png" download="hot-yodog-menu-rojo-blanco.png">Descargar con promo ↓</a></article>
+      <article><img src="downloads/menu-blanco-rojo-preview.webp" width="324" height="576" loading="lazy" alt="Menú blanco y rojo con promoción, precios, horario y QR"><h4>Blanco y rojo</h4><p class="menu-link">Menú 3 · <a href="/menu/3">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-blanco-rojo.png" download="hot-yodog-menu-blanco-rojo.png">Descargar con promo ↓</a></article>
+    </div>
+    <div class="download-section-heading"><h3>Carta Regular (Sin Promoción)</h3><span>Menú tradicional permanente con sello de autenticidad de Yoyo</span></div>
+    <div class="download-grid">
+      <article><img src="downloads/menu-clasico-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú clásico sin promoción, precios, horario y QR"><h4>Clásico (sin promo)</h4><p class="menu-link">Menú 4 · <a href="/menu/4">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-clasico-sin-promo.png" download="hot-yodog-menu-clasico-sin-promo.png">Descargar sin promo ↓</a></article>
+      <article><img src="downloads/menu-rojo-blanco-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú rojo y blanco sin promoción, precios, horario y QR"><h4>Rojo y blanco (sin promo)</h4><p class="menu-link">Menú 5 · <a href="/menu/5">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-rojo-blanco-sin-promo.png" download="hot-yodog-menu-rojo-blanco-sin-promo.png">Descargar sin promo ↓</a></article>
+      <article><img src="downloads/menu-blanco-rojo-sin-promo-preview.webp" width="324" height="576" loading="lazy" alt="Menú blanco y rojo sin promoción, precios, horario y QR"><h4>Blanco y rojo (sin promo)</h4><p class="menu-link">Menú 6 · <a href="/menu/6">Abrir en línea ↗</a></p><a class="download" href="downloads/menu-blanco-rojo-sin-promo.png" download="hot-yodog-menu-blanco-rojo-sin-promo.png">Descargar sin promo ↓</a></article>
+    </div>
+    </div>
+    <p class="season-hint">¿Buscas los otros diseños? Cambia la temporada arriba.</p>
   </section>
+  <!-- /DESCARGAS -->
 </body>
 </html>
