@@ -10,8 +10,8 @@
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
 import {makeText} from "../hot-yo'dog_landing/src/brand/outline.mjs";
-import {colors} from "../hot-yo'dog_landing/src/brand/identity.mjs";
-import {navidad, horizontal, symbol, lights, snowfall, sparkle, holly, snowTile, lightsTile} from "../hot-yo'dog_landing/src/brand/seasons/navidad.mjs";
+import {colors, svg} from "../hot-yo'dog_landing/src/brand/identity.mjs";
+import {navidad, horizontal, symbol, lights, snowfall, sparkle, holly, flake, snowTile, lightsTile} from "../hot-yo'dog_landing/src/brand/seasons/navidad.mjs";
 import {TEMPORADA_ACTIVA, SITIO, MENUS} from './temporada.mjs';
 const landing=createRequire(new URL("../hot-yo'dog_landing/package.json",import.meta.url));
 const sharp=landing('sharp'),ot=landing('opentype.js');
@@ -46,6 +46,15 @@ const whiteLetters=source=>{
 const wordmark=`<g fill="${colors.tomato}">${text('Hot Yo’dog',0,130,160,colors.tomato,'left','display',740).replaceAll(` fill="${colors.tomato}"`,'')}</g>`;
 const logoNavidad=horizontal(text,wordmark);
 fs.mkdirSync(`${assets}/navidad`,{recursive:true});
+// Nieve dentro de la hoja web: más espaciada que la del fondo para no estorbar al texto.
+function sheetSnow(color,opacity){
+  const s=520,m=18;let out='';
+  for(let i=0;i<11;i++){
+    const x=(m+((i*0.6180339887)%1)*(s-2*m)).toFixed(1),y=(m+((i*0.7548776662+0.13)%1)*(s-2*m)).toFixed(1),r=7+((i*0.381966)%1)*8;
+    out+=i%3===0?flake(x,y,r.toFixed(1),color,2):`<circle cx="${x}" cy="${y}" r="${(r/3).toFixed(1)}" fill="${color}"/>`;
+  }
+  return svg(s,s,`<g opacity="${opacity}">${out}</g>`);
+}
 const files={
   'logo-rojo-blanco.svg':whiteLetters(logo),
   'navidad/logo-navidad.svg':logoNavidad,
@@ -54,6 +63,13 @@ const files={
   'navidad/focos.svg':lightsTile(),
   'navidad/nieve.svg':snowTile(colors.cream,0.3),
   'navidad/nieve-azul.svg':snowTile(colors.blue,0.35),
+  // Adornos de la hoja web: los mismos de las imágenes (nieve, destellos, acebo, estrella de los focos).
+  'navidad/nieve-hoja.svg':sheetSnow(colors.cream,0.26),
+  'navidad/nieve-hoja-azul.svg':sheetSnow(colors.blue,0.32),
+  'navidad/nieve-roja.svg':snowTile(colors.tomato,0.16),
+  'navidad/destello.svg':svg(48,48,sparkle(24,24,22)),
+  'navidad/destellos.svg':svg(80,70,sparkle(30,44,24)+sparkle(66,15,13)),
+  'navidad/acebo.svg':svg(72,40,holly(36,20,1)),
 };
 for(const [name,content] of Object.entries(files))fs.writeFileSync(`${assets}/${name}`,content);
 const art={

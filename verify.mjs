@@ -67,6 +67,28 @@ for(const season of ['normal','navidad'])assert(html.includes(`data-season="${se
 for(const theme of ['classic','red','white','pino'])assert(html.includes(`data-theme="${theme}"`));
 assert(html.includes('data-promo="true"')&&html.includes('data-promo="false"'));
 
+// ---------- Navidad: la hoja web lleva los mismos adornos que las imágenes ----------
+// Si agregas un adorno a las imágenes (generate-social.mjs), agrégalo a esta lista,
+// a la hoja de index.html y a menu.css; así ninguna página /menu/N se queda sin él.
+const hoja=html.match(/<!-- HOJA -->([\s\S]*?)<!-- \/HOJA -->/)[1];
+const ADORNOS=[
+  {nombre:'focos con estrella al centro',css:["focos.svg","destello.svg"]},
+  {nombre:'nieve dentro de la hoja',css:["nieve-hoja.svg","nieve-hoja-azul.svg"]},
+  {nombre:'nieve en la promoción',css:["nieve.svg","nieve-roja.svg"]},
+  {nombre:'saludo',hoja:'class="saludo solo-navidad"'},
+  {nombre:'destellos junto al título',hoja:'class="destellos solo-navidad"',css:['.destellos{display:inline-block!important']},
+  {nombre:'acebo junto a Hot yo’dogs',hoja:'class="acebo solo-navidad"',css:['.acebo{display:block!important']},
+];
+for(const a of ADORNOS){
+  for(const c of a.css||[])assert(css.includes(c),`Navidad web: falta «${a.nombre}» en menu.css (${c})`);
+  if(a.hoja)assert(hoja.includes(a.hoja),`Navidad web: falta «${a.nombre}» en la hoja de index.html`);
+}
+const soloNavidad=s=>(s.match(/solo-navidad/g)||[]).length;
+for(const m of MENUS.filter(m=>m.temporada==='navidad')){
+  const svg=read(`dist/downloads/${m.archivo}.svg`);
+  assert(svg.includes('#2E7D4F')&&svg.includes('#F2BD62'),`${m.archivo}: la imagen perdió el acebo o los destellos`);
+}
+
 // ---------- 14 menús numerados ----------
 assert.deepEqual(MENUS.map(m=>m.n),MENUS.map((_,i)=>i+1),'Los números de menú deben ser 1..N sin huecos');
 assert.equal(new Set(MENUS.map(m=>m.archivo)).size,MENUS.length,'Archivos repetidos');
@@ -94,6 +116,7 @@ for(const m of MENUS){
   assert(page.includes(`<body class="${classes}">`),`menu/${m.n}: clases del body`);
   assert(page.includes(`<link rel="canonical" href="${url}">`),`menu/${m.n}: canonical`);
   assert(!page.includes('designs.js'),`menu/${m.n}: no debe cargar el selector de diseños`);
+  assert.equal(soloNavidad(page),soloNavidad(hoja),`menu/${m.n}: no tiene los mismos adornos navideños que la hoja`);
   assert(page.includes('class="opening'),`menu/${m.n}: falta el bloque de promoción (se oculta con .no-promo)`);
   assert(html.includes(`href="/menu/${m.n}"`)&&html.includes(`href="downloads/${m.archivo}.png"`),`index: falta la tarjeta del menú ${m.n}`);
 }
@@ -109,4 +132,4 @@ assert(!whiteSinPromo.includes('height="216" rx="12" fill="#A9322A"'),'Sin promo
 assert(whiteSinPromo.includes('id="mark"'),'Sin promo must include Yoyo mascot mark');
 assert(!read('dist/downloads/menu-navidad-pino-sin-promo.svg').includes('height="216" rx="12"'),'Navidad sin promo no lleva caja de promoción');
 
-console.log(`Verificado: contenido, enlaces, estilos, logos, temporada «${TEMPORADA_ACTIVA}», 4 diseños, ${MENUS.length} menús (PNG 1080×1920, página /menu/N y QR leído desde el PNG).`);
+console.log(`Verificado: contenido, enlaces, estilos, logos, temporada «${TEMPORADA_ACTIVA}», 4 diseños, adornos navideños iguales en web e imagen, ${MENUS.length} menús (PNG 1080×1920, página /menu/N y QR leído desde el PNG).`);

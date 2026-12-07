@@ -35,13 +35,22 @@ html[data-temporada=navidad] .design-switch .solo-navidad{display:inline-flex!im
 html[data-temporada=navidad] body{background:url('assets/navidad/nieve-azul.svg') 0 0/360px,var(--sand)}
 html[data-temporada=navidad] body.theme-white{background:url('assets/navidad/nieve-azul.svg') 0 0/360px,#fff}
 html[data-temporada=navidad] .menu-sheet{position:relative;padding-top:84px}
-html[data-temporada=navidad] .menu-sheet::before{content:"";position:absolute;inset:0 0 auto;height:78px;background:url('assets/navidad/focos.svg') center top/auto 78px repeat-x;pointer-events:none}
+/* Focos con una estrella al centro (los focos se recorren media pieza para que la unión quede al centro). */
+html[data-temporada=navidad] .menu-sheet::before{content:"";position:absolute;inset:0 0 auto;height:78px;background:url('assets/navidad/destello.svg') center -7px/30px no-repeat,url('assets/navidad/focos.svg') calc(50% + 234px) top/auto 78px repeat-x;pointer-events:none}
+
+/* Adornos dentro de la hoja: los mismos de las imágenes descargables.
+   Si agregas un adorno a las imágenes (generate-social.mjs), agrégalo también aquí
+   y en la hoja de index.html; node verify.mjs revisa que estén los dos lados. */
+html[data-temporada=navidad] .menu-sheet{background-image:url('assets/navidad/nieve-hoja-azul.svg');background-size:520px}
+html[data-temporada=navidad] .theme-red .menu-sheet,
+html[data-temporada=navidad] .theme-pino .menu-sheet{background-image:url('assets/navidad/nieve-hoja.svg')}
+html[data-temporada=navidad] .destellos{display:inline-block!important;width:.95em;height:auto;margin-left:.2em;vertical-align:.3em}
+html[data-temporada=navidad] .acebo{display:block!important;width:46px;height:auto;flex:none}
 html[data-temporada=navidad] .saludo{display:flex!important}
 .saludo{align-items:center;gap:10px;width:fit-content;margin:22px 0 0;padding:9px 18px;border-radius:999px;background:#1f5a3d;color:#fff5df;font:1.25rem/1.2 Lilita,sans-serif;letter-spacing:.01em}
 .saludo .copo{flex:none;color:#f2bd62}
 html[data-temporada=navidad] .opening{background-image:url('assets/navidad/nieve.svg');background-size:280px}
-html[data-temporada=navidad] .theme-red .opening,
-html[data-temporada=navidad] .theme-red.menu-page .opening{background-image:none}
+html[data-temporada=navidad] .theme-red .opening{background-image:url('assets/navidad/nieve-roja.svg')}
 html[data-temporada=navidad] .theme-red .saludo{background:#fff;color:#a9322a}
 html[data-temporada=navidad] .theme-red .saludo .copo{color:#1f5a3d}
 
@@ -74,7 +83,9 @@ html[data-temporada=navidad] .season-downloads[data-season=normal]{display:none}
 
 @media(max-width:600px){
   html[data-temporada=navidad] .menu-sheet{padding-top:70px}
-  html[data-temporada=navidad] .menu-sheet::before{height:64px;background-size:auto 64px}
+  html[data-temporada=navidad] .menu-sheet::before{height:64px;background-size:26px,auto 64px;background-position:center -6px,calc(50% + 192px) top}
+  html[data-temporada=navidad] .menu-sheet{background-size:420px}
+  html[data-temporada=navidad] .acebo{width:40px}
   .saludo{margin:18px auto 0;font-size:1.15rem}
 }
 @media print{

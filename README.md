@@ -71,10 +71,7 @@ Calendario:
 
 No se borra nada al cambiar: los menús 7–14 siguen en línea todo el año y sus QR funcionan. También se puede forzar una temporada con la URL: `?temporada=navidad` o `?temporada=normal`.
 
-Dónde está lo navideño, por si quieres mejorarlo el próximo año:
-- Web: bloque `═════ Temporadas ═════` en `dist/menu.css` (focos, nieve, saludo y tema `.theme-pino`), y el mapa `ART` en `dist/designs.js` (qué logo se usa en cada temporada y diseño).
-- Imágenes: paletas y adornos (focos, nieve, acebo y destellos) en `generate-social.mjs`.
-- Arte base (gorro, focos, nieve y logo navideño): `../hot-yo'dog_landing/src/brand/seasons/navidad.mjs`, el mismo que usa el kit de marca y la app.
+📄 **Guía completa para reutilizar o mejorar la Navidad cada año:** [docs/TEMPORADA-NAVIDAD.md](docs/TEMPORADA-NAVIDAD.md). Incluye el paso a paso para encenderla y apagarla, dónde vive cada pieza, cómo agregar otra temporada, el kit y la app, e ideas pendientes.
 
 ## Generar imágenes y páginas
 

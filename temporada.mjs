@@ -11,6 +11,8 @@
  *  pon 'normal', corre `node generate-social.mjs`, haz commit y push.
  *  El próximo diciembre, vuelve a poner 'navidad'. Todo lo navideño queda
  *  guardado: imágenes, páginas /menu/N y estilos.
+ *
+ *  Guía paso a paso: docs/TEMPORADA-NAVIDAD.md
  * ═══════════════════════════════════════════════════════════════
  */
 export const TEMPORADA_ACTIVA = 'navidad';
