@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { ARTE, TEMPORADA_ACTIVA } from '../data/temporada.ts';
+---
+<Base titulo="No encontramos esa página · Hot Yo’dog" descripcion="Esta página no existe. Vuelve al menú de Hot Yo’dog." indexar={false}>
+  <main class="no-encontrada">
+    <img src={ARTE[TEMPORADA_ACTIVA].simbolo} width="160" height="160" alt="" />
+    <h1>Uy, aquí no hay hot dogs.</h1>
+    <p>Esta página no existe o cambió de lugar.</p>
+    <a class="boton boton--primario" href="/">Ir al menú</a>
+  </main>
+</Base>
+
+<style>
+  .no-encontrada { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+  h1 { font-size: clamp(2rem, 8vw, 3rem); color: var(--tomate); }
+  p { color: var(--tinta-suave); }
+</style>

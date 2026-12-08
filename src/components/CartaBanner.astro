@@ -1,0 +1,35 @@
+---
+import Icono from './Icono.astro';
+import { MENUS, TEMPORADA_ACTIVA } from '../data/temporada.ts';
+import { promo } from '../data/menu.ts';
+const m = MENUS.find((x) => x.temporada === TEMPORADA_ACTIVA && x.tema === 'classic' && x.promo === promo.activa)!;
+---
+<section class="banner contenedor" aria-labelledby="banner-titulo">
+  <img src={`/downloads/${m.archivo}-preview.webp`} width="324" height="576" loading="lazy"
+    alt="Vista de la carta de Hot Yo’dog con precios, horario y QR" />
+  <div class="banner__texto">
+    <p class="ceja"><Icono nombre="carta" tam={18} /> Para imprimir y compartir</p>
+    <h2 id="banner-titulo">La carta en una sola hoja</h2>
+    <p>Mándala por WhatsApp, súbela a tus estados o imprímela. Cada imagen trae un QR que abre esa misma carta.</p>
+    <div class="banner__ctas">
+      <a class="boton boton--primario" href="/carta">Ver la carta <Icono nombre="flecha" tam={20} /></a>
+      <a class="boton boton--borde" href={`/downloads/${m.archivo}.png`} download={`hot-yodog-${m.archivo}.png`}>
+        <Icono nombre="descarga" tam={20} /> Descargar imagen
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .banner {
+    display: grid; gap: 22px; align-items: center; margin-block: clamp(10px, 3vw, 20px) clamp(40px, 7vw, 70px);
+    padding: 22px; border-radius: calc(var(--radio) + 4px); background: var(--azul-niebla);
+  }
+  img { width: min(62%, 220px); height: auto; margin-inline: auto; border-radius: 10px; box-shadow: 0 18px 36px -16px rgb(31 79 107 / 55%); transform: rotate(-3deg); }
+  .banner__texto { display: grid; gap: 10px; justify-items: start; }
+  .ceja { color: #1f4f6b; }
+  h2 { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+  p:not(.ceja) { color: var(--tinta-suave); max-width: 48ch; }
+  .banner__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  @media (min-width: 760px) { .banner { grid-template-columns: 240px 1fr; padding: 30px 40px; gap: 40px; } img { width: 100%; } }
+</style>

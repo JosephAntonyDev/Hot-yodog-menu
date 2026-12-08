@@ -1,0 +1,34 @@
+---
+import Icono from './Icono.astro';
+import Combo from './Combo.astro';
+import Producto from './Producto.astro';
+import { categorias, promo, visible } from '../data/menu.ts';
+---
+<section class="menu" id="menu" aria-labelledby="menu-titulo">
+  <div class="contenedor">
+    <header class="menu__cabeza">
+      <p class="ceja"><Icono nombre="vapor" tam={18} /> Nuestra carta</p>
+      <h2 id="menu-titulo" class="titulo-seccion">¿Qué se te antoja?</h2>
+      <p class="bajada">Agrega lo que quieras y envía tu pedido por WhatsApp. Ahí te confirmamos el total.</p>
+    </header>
+
+    {promo.activa && <Combo />}
+
+    {categorias.map((c) => {
+      const lista = c.productos.filter(visible);
+      return lista.length > 0 && (
+        <section class="categoria" id={c.id} aria-labelledby={`${c.id}-titulo`}>
+          <h3 class="categoria__titulo" id={`${c.id}-titulo`}>
+            <span class="categoria__num" aria-hidden="true">{c.numero}</span>
+            {c.nombre}
+            {c.nota && <small>{c.nota}</small>}
+          </h3>
+          <div class="productos">
+            {lista.map((p) => <Producto p={p} />)}
+          </div>
+        </section>
+      );
+    })}
+    <p class="menu__nota">Precios en pesos mexicanos (MXN).</p>
+  </div>
+</section>

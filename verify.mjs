@@ -1,135 +1,206 @@
-// Verificación local: node verify.mjs
-// Revisa la web (contenido, enlaces, temporadas), los 14 menús numerados (PNG, página /menu/N)
-// y lee el QR de cada PNG para confirmar que abre su propio menú.
+// Verificación local: npm run build && npm run verificar
+// Revisa lo que se publica (dist/): la página para pedir, la carta (/carta), las 14 páginas
+// /menu/N, las imágenes descargables (lee el QR de cada PNG) y la configuración de Vercel.
+// Los datos salen de src/data/*.ts, así que si cambias un precio u horario y no reconstruyes,
+// aquí lo verás.
 import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-import {TEMPORADA_ACTIVA,SITIO,MENUS} from './temporada.mjs';
+import sharp from 'sharp';
+import jsQR from 'jsqr';
+import {TEMPORADA_ACTIVA, SITIO, MENUS} from './src/data/temporada.ts';
+import {negocio} from './src/data/negocio.ts';
+import {categorias, promo, productos, visible, catalogoPedido, ahorroPromo, precioSeparado} from './src/data/menu.ts';
+import {horarioAgrupado} from './src/lib/horario.ts';
 
-const read=f=>fs.readFileSync(f,'utf8');
-const html=read('dist/index.html');
+assert(fs.existsSync('dist/index.html'), 'No existe dist/: corre primero npm run build');
+const read = (f) => fs.readFileSync(f, 'utf8');
+const decode = (s) => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"');
+const estilos = (doc) => [...doc.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+const index = read('dist/index.html');
+const carta = read('dist/carta.html');
+const tel = `tel:${negocio.telefono.tel}`;
+const wa = `https://wa.me/${negocio.telefono.whatsapp}`;
+const {turnos, cerrado} = horarioAgrupado(negocio.horario);
 
-// ---------- Enlaces y archivos ----------
-function checkRefs(file,doc){
-  for(const [,ref] of doc.matchAll(/(?:src|href)="([^"]+)"/g)){
-    if(ref.startsWith('#'))assert(doc.includes(`id="${ref.slice(1)}"`),`${file}: falta el ancla ${ref}`);
-    else if(ref.startsWith('https://'))assert(['www.bing.com','wa.me',new URL(SITIO).hostname].includes(new URL(ref).hostname),`${file}: dominio inesperado ${ref}`);
-    else if(ref.startsWith('tel:'))assert.equal(ref,'tel:+529618506268');
-    else{
-      const path=ref.replace(/^\//,'');
-      const target=/^menu\/\d+$/.test(path)?`dist/${path}.html`:`dist/${path}`; // cleanUrls de Vercel
-      assert(fs.existsSync(target),`${file}: no existe ${ref}`);
+// ---------- Datos ----------
+assert(['normal', 'navidad'].includes(TEMPORADA_ACTIVA), 'TEMPORADA_ACTIVA debe ser normal o navidad');
+assert.deepEqual(MENUS.map((m) => m.n), MENUS.map((_, i) => i + 1), 'Los números de menú deben ser 1..N sin huecos');
+assert.equal(new Set(MENUS.map((m) => m.archivo)).size, MENUS.length, 'Archivos de menú repetidos');
+assert.equal(new Set(catalogoPedido.map((a) => a.clave)).size, catalogoPedido.length, 'Claves del pedido repetidas');
+for (const p of productos) assert(Number.isInteger(p.precio) && p.precio > 0, `${p.nombre}: precio inválido`);
+if (promo.activa) assert(ahorroPromo > 0, `La promoción ($${promo.precio}) no ahorra nada frente a $${precioSeparado} por separado`);
+
+// ---------- Enlaces, imágenes y estilos de cada página ----------
+const HOSTS = new Set(['wa.me', 'www.google.com', new URL(SITIO).hostname]);
+function destino(ref) {
+  const limpio = ref.split('#')[0].split('?')[0];
+  if (limpio === '/') return 'dist/index.html';
+  const p = `dist/${limpio.slice(1)}`;
+  if (fs.existsSync(p) && fs.statSync(p).isFile()) return p;
+  return path.extname(limpio) ? p : `${p}.html`; // cleanUrls: /carta → carta.html, /menu/7 → menu/7.html
+}
+function revisarEnlaces(archivo, doc) {
+  const refs = [];
+  for (const [, attr, valor] of doc.matchAll(/\s(href|src|srcset|component-url|renderer-url)="([^"]*)"/g)) {
+    if (attr === 'srcset') refs.push(...valor.split(',').map((s) => s.trim().split(/\s+/)[0]));
+    else refs.push(decode(valor));
+  }
+  for (const [, ref] of estilos(doc).matchAll(/url\((?!data:)['"]?([^'")]+)['"]?\)/g)) refs.push(ref);
+  for (const ref of refs) {
+    if (ref.startsWith('#')) assert(doc.includes(`id="${ref.slice(1)}"`), `${archivo}: falta el ancla ${ref}`);
+    else if (ref.startsWith('https://')) assert(HOSTS.has(new URL(ref).hostname), `${archivo}: dominio inesperado ${ref}`);
+    else if (ref.startsWith('tel:')) assert.equal(ref, tel, `${archivo}: teléfono distinto`);
+    else {
+      assert(ref.startsWith('/'), `${archivo}: ruta relativa «${ref}»; usa rutas que empiecen con / para que sirvan en /menu/N`);
+      const f = destino(ref);
+      assert(fs.existsSync(f), `${archivo}: no existe ${ref}`);
+      const ancla = ref.split('#')[1];
+      if (ancla) assert(read(f).includes(`id="${ancla}"`), `${archivo}: ${ref} apunta a un ancla que no existe`);
     }
   }
+  for (const [, href] of doc.matchAll(/href="(https:\/\/wa\.me\/[^"]*)"/g))
+    assert(href.startsWith(`${wa}?text=`) || href === wa, `${archivo}: enlace de WhatsApp a otro número: ${href}`);
 }
-checkRefs('index.html',html);
 
-// ---------- Contenido ----------
-for(const text of ['Tradicional','Combinado','Hot dog especial','Jamón, salchicha, pollo, quesillo, tomate y cebolla.','Coca-Cola','7:20 p. m.','11:30 p. m.','Servicio a domicilio','Martes a sábado','Domingo y lunes cerrado'])assert(html.includes(text),text);
-assert(!html.includes('6:30'));
-assert(!html.includes('Lunes a domingo'));
-assert(!html.includes('Lunes a sábado'));
-assert(!/horchata/i.test(html));
-assert.equal((html.match(/class="price"/g)||[]).length,4);
-assert(html.includes('aria-label="55 pesos">$55</span>'));
-assert(html.includes('Carretera Villaflores entre 14 y 15 Sur Oriente'));
-assert(!/Oriente(?:%20| )Sur/i.test(html));
-assert(html.includes('Tuxtla Gutiérrez, México, 29080'));
-assert.equal((html.match(/data-address-line/g)||[]).length,2);
-assert(html.includes('data-phone>+52 1 961 850 6268</a>'));
-assert(html.includes('https://wa.me/5219618506268'));
-assert(html.includes('35 pesos')&&html.includes('45 pesos')&&html.includes('55 pesos'));
-assert(html.includes('70'),'Promo price must be 70 pesos');
-assert(html.includes('PROMOCIÓN ESPECIAL'),'Must include PROMOCIÓN ESPECIAL');
-assert(!html.includes('SEMANA DE APERTURA'),'Must not include SEMANA DE APERTURA');
+// ---------- Página para pedir (/) ----------
+revisarEnlaces('index.html', index);
+assert(index.includes(`<html lang="es-MX" data-temporada="${TEMPORADA_ACTIVA}">`), 'index: no está en la temporada activa');
+assert(index.includes(`<link rel="canonical" href="${SITIO}/">`), 'index: canonical');
+for (const a of catalogoPedido) {
+  const boton = index.match(new RegExp(`<a class="control__agregar" href="([^"]+)"[^>]*data-agregar="${a.clave}"`));
+  assert(boton, `index: falta el botón Agregar de «${a.nombre}»`);
+  assert(boton[1].startsWith(`${wa}?text=`), `index: «${a.nombre}» no abre WhatsApp si falla JavaScript`);
+}
+for (const p of productos.filter(visible)) {
+  assert(index.includes(`>${p.nombre}<`), `index: falta ${p.nombre}`);
+  assert(index.includes(`<span class="sr-only">${p.precio} pesos</span>`), `index: falta el precio de ${p.nombre}`);
+}
+if (promo.activa) {
+  assert(index.includes(`<span class="sr-only">${promo.precio} pesos</span>`), 'index: falta el precio de la promoción');
+  assert(index.includes(`$${ahorroPromo}`) && index.includes(`$${precioSeparado}`), 'index: falta el ahorro de la promoción');
+}
+assert(/<astro-island[^>]*component-url="\/_astro\/Pedido\.[^"]+\.js"/.test(index), 'index: falta el carrito (Pedido)');
+for (const t of [turnos[0].dias, turnos[0].horas, ...negocio.direccion.lineas, negocio.telefono.visible])
+  assert(index.includes(t), `index: falta «${t}»`);
+for (const d of ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]) assert(index.includes(`>${d}`), `index: falta ${d} en el horario`);
+assert(index.includes(`href="${tel}"`), 'index: falta el enlace para llamar');
+for (const viejo of ['6:30', 'Lunes a domingo', 'SEMANA DE APERTURA', 'bing.com']) assert(!index.includes(viejo), `index: texto viejo «${viejo}»`);
+assert(!/horchata/i.test(index), 'index: la horchata ya no está en el menú');
 
-// ---------- Estilos ----------
-const css=read('dist/menu.css');
-for(const [,ref] of css.matchAll(/url\('([^']+)'\)/g))assert(fs.existsSync(`dist/${ref}`),`CSS: no existe ${ref}`);
-assert(css.includes('max-width:600px')&&css.includes('grid-template-columns:1fr'));
-assert(css.includes('.theme-pino')&&css.includes('[data-temporada=navidad]'),'Faltan los estilos navideños');
-assert(css.includes('.no-promo .opening{display:none!important}'),'Sin promo debe ocultar la promoción');
+const ld = JSON.parse(index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+assert.equal(ld['@type'], 'Restaurant', 'JSON-LD: tipo');
+assert.equal(ld.telephone, negocio.telefono.tel, 'JSON-LD: teléfono');
+assert.equal(ld.address?.postalCode, '29080', 'JSON-LD: código postal');
+assert.equal(ld.url, `${SITIO}/`, 'JSON-LD: url');
 
-// ---------- Logos ----------
-const logo=read('dist/assets/logo-principal.svg');
-const inverse=read('dist/assets/logo-rojo-blanco.svg');
-const boundary=logo.indexOf('<g transform="translate(286 49)">');
-assert(boundary>0);
-assert.equal(inverse.slice(0,boundary),logo.slice(0,boundary),'Mascot colors must not change with lettering');
-assert.equal((inverse.slice(0,boundary).match(/#A9322A/g)||[]).length,2,'Keep red nose and sausage');
-assert(!inverse.slice(boundary).includes('#A9322A'),'Inverse lettering must be white');
-for(const f of ['logo-navidad','logo-navidad-letras-blancas','simbolo-yoyo-navidad','focos','nieve','nieve-azul'])assert(fs.existsSync(`dist/assets/navidad/${f}.svg`),f);
+// ---------- Imágenes para compartir ----------
+const meta = async (f) => sharp(f).metadata();
+assert(index.includes(`<meta property="og:image" content="${SITIO}/og-image.jpg">`), 'index: og:image');
+const og = await meta('dist/og-image.jpg');
+assert(og.width === 1200 && og.height === 630, 'og-image.jpg debe medir 1200×630');
+assert(fs.statSync('dist/og-image.jpg').size < 300 * 1024, 'og-image.jpg pesa 300 KB o más (WhatsApp podría no mostrarla)');
+assert.equal((await meta('dist/apple-touch-icon.png')).width, 180, 'apple-touch-icon.png debe medir 180 px');
+assert.equal((await meta('dist/favicon-32.png')).width, 32, 'favicon-32.png debe medir 32 px');
+assert(fs.existsSync('dist/404.html'), 'Falta 404.html');
 
-// ---------- Temporadas y diseños ----------
-assert(['normal','navidad'].includes(TEMPORADA_ACTIVA));
-assert(html.includes(`<html lang="es-MX" data-temporada="${TEMPORADA_ACTIVA}">`),'index.html no está en la temporada activa: corre node generate-social.mjs');
-for(const season of ['normal','navidad'])assert(html.includes(`data-season="${season}"`));
-for(const theme of ['classic','red','white','pino'])assert(html.includes(`data-theme="${theme}"`));
-assert(html.includes('data-promo="true"')&&html.includes('data-promo="false"'));
+// ---------- Carta (/carta) ----------
+revisarEnlaces('carta.html', carta);
+assert(carta.includes(`<html lang="es-MX" data-temporada="${TEMPORADA_ACTIVA}">`), 'carta: no está en la temporada activa');
+assert(carta.includes(`<link rel="canonical" href="${SITIO}/carta">`), 'carta: canonical');
+assert(carta.includes('src="/designs.js"'), 'carta: falta el selector de diseños');
+for (const s of ['normal', 'navidad']) assert(carta.includes(`data-season="${s}"`), `carta: falta el botón de temporada ${s}`);
+for (const t of ['classic', 'red', 'white', 'pino']) assert(carta.includes(`data-theme="${t}"`), `carta: falta el diseño ${t}`);
+assert(carta.includes('data-promo="true"') && carta.includes('data-promo="false"'), 'carta: faltan los botones de promoción');
+for (const t of [turnos[0].dias, cerrado, ...negocio.direccion.lineas, negocio.telefono.visible]) assert(carta.includes(t), `carta: falta «${t}»`);
+for (const c of categorias) for (const p of c.productos.filter(visible))
+  assert(carta.includes(`<span class="sr-only">${p.precio} pesos</span>`) && carta.includes(`>${p.nombre}<`), `carta: falta ${p.nombre}`);
+
+const css = estilos(carta);
+assert(css.includes('.theme-pino') && css.includes('[data-temporada=navidad]'), 'carta: faltan los estilos navideños');
+assert(css.includes('.no-promo .opening{display:none!important}'), 'carta: «Sin promo» debe ocultar la promoción');
 
 // ---------- Navidad: la hoja web lleva los mismos adornos que las imágenes ----------
-// Si agregas un adorno a las imágenes (generate-social.mjs), agrégalo a esta lista,
-// a la hoja de index.html y a menu.css; así ninguna página /menu/N se queda sin él.
-const hoja=html.match(/<!-- HOJA -->([\s\S]*?)<!-- \/HOJA -->/)[1];
-const ADORNOS=[
-  {nombre:'focos con estrella al centro',css:["focos.svg","destello.svg"]},
-  {nombre:'nieve dentro de la hoja',css:["nieve-hoja.svg","nieve-hoja-azul.svg"]},
-  {nombre:'nieve en la promoción',css:["nieve.svg","nieve-roja.svg"]},
-  {nombre:'saludo',hoja:'class="saludo solo-navidad"'},
-  {nombre:'destellos junto al título',hoja:'class="destellos solo-navidad"',css:['.destellos{display:inline-block!important']},
-  {nombre:'acebo junto a Hot yo’dogs',hoja:'class="acebo solo-navidad"',css:['.acebo{display:block!important']},
+// Si agregas un adorno a las imágenes (generate-social.mjs), agrégalo a esta lista, a
+// src/components/carta/HojaCarta.astro y a src/styles/carta.css. Como /carta y /menu/N usan
+// el mismo componente, ninguna página se queda sin él.
+const ADORNOS = [
+  {nombre: 'focos con estrella al centro', css: ['/assets/navidad/focos.svg', '/assets/navidad/destello.svg']},
+  {nombre: 'nieve dentro de la hoja', css: ['/assets/navidad/nieve-hoja.svg', '/assets/navidad/nieve-hoja-azul.svg']},
+  {nombre: 'nieve en la promoción', css: ['/assets/navidad/nieve.svg', '/assets/navidad/nieve-roja.svg']},
+  {nombre: 'saludo', hoja: 'class="saludo solo-navidad"', regla: /html\[data-temporada=navidad\] \.saludo\{[^}]*display:flex!important/},
+  {nombre: 'destellos junto al título', hoja: 'class="destellos solo-navidad"', regla: /html\[data-temporada=navidad\] \.destellos\{[^}]*display:inline-block!important/},
+  {nombre: 'acebo junto a Hot yo’dogs', hoja: 'class="acebo solo-navidad"', regla: /html\[data-temporada=navidad\] \.acebo\{[^}]*display:block!important/},
 ];
-for(const a of ADORNOS){
-  for(const c of a.css||[])assert(css.includes(c),`Navidad web: falta «${a.nombre}» en menu.css (${c})`);
-  if(a.hoja)assert(hoja.includes(a.hoja),`Navidad web: falta «${a.nombre}» en la hoja de index.html`);
+function revisarAdornos(archivo, doc) {
+  const c = estilos(doc);
+  for (const a of ADORNOS) {
+    for (const u of a.css ?? []) assert(c.includes(u), `${archivo}: falta «${a.nombre}» en los estilos (${u})`);
+    if (a.regla) assert(a.regla.test(c), `${archivo}: «${a.nombre}» no se muestra en Navidad`);
+    if (a.hoja) assert(doc.includes(a.hoja), `${archivo}: falta «${a.nombre}» en la hoja`);
+  }
 }
-const soloNavidad=s=>(s.match(/solo-navidad/g)||[]).length;
-for(const m of MENUS.filter(m=>m.temporada==='navidad')){
-  const svg=read(`dist/downloads/${m.archivo}.svg`);
-  assert(svg.includes('#2E7D4F')&&svg.includes('#F2BD62'),`${m.archivo}: la imagen perdió el acebo o los destellos`);
+revisarAdornos('carta.html', carta);
+for (const m of MENUS.filter((m) => m.temporada === 'navidad')) {
+  const svg = read(`dist/downloads/${m.archivo}.svg`);
+  assert(svg.includes('#2E7D4F') && svg.includes('#F2BD62'), `${m.archivo}: la imagen perdió el acebo o los destellos`);
 }
 
-// ---------- 14 menús numerados ----------
-assert.deepEqual(MENUS.map(m=>m.n),MENUS.map((_,i)=>i+1),'Los números de menú deben ser 1..N sin huecos');
-assert.equal(new Set(MENUS.map(m=>m.archivo)).size,MENUS.length,'Archivos repetidos');
-const require=createRequire(new URL('../hot-yo\'dog_landing/package.json',import.meta.url));
-const sharp=require('sharp');
-const jsQR=createRequire(new URL('./tools/package.json',import.meta.url))('jsqr');
-const QR={x:786,y:1506,size:214};
-for(const m of MENUS){
-  const url=`${SITIO}/menu/${m.n}`;
-  const base=`dist/downloads/${m.archivo}`;
-  const png=fs.readFileSync(`${base}.png`);
-  assert.equal(png.readUInt32BE(16),1080,`${m.archivo}: ancho`);
-  assert.equal(png.readUInt32BE(20),1920,`${m.archivo}: alto`);
-  assert(fs.existsSync(`${base}-preview.webp`),`${m.archivo}: falta preview`);
-  assert(read(`${base}.svg`).includes(`data-url="${url}"`),`${m.archivo}: el QR no apunta a ${url}`);
-  // Leer el QR del PNG real
-  const {data,info}=await sharp(png).extract({left:QR.x-10,top:QR.y-10,width:QR.size+20,height:QR.size+20}).resize((QR.size+20)*2).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  const decoded=jsQR(new Uint8ClampedArray(data),info.width,info.height);
-  assert.equal(decoded?.data,url,`${m.archivo}: el QR del PNG no se lee como ${url}`);
-  // Página /menu/N
-  const page=read(`dist/menu/${m.n}.html`);
-  checkRefs(`menu/${m.n}.html`,page);
-  assert(page.includes(`<html lang="es-MX" data-temporada="${m.temporada}">`),`menu/${m.n}: temporada`);
-  const classes=['menu-page',m.tema!=='classic'&&`theme-${m.tema}`,!m.promo&&'no-promo'].filter(Boolean).join(' ');
-  assert(page.includes(`<body class="${classes}">`),`menu/${m.n}: clases del body`);
-  assert(page.includes(`<link rel="canonical" href="${url}">`),`menu/${m.n}: canonical`);
-  assert(!page.includes('designs.js'),`menu/${m.n}: no debe cargar el selector de diseños`);
-  assert.equal(soloNavidad(page),soloNavidad(hoja),`menu/${m.n}: no tiene los mismos adornos navideños que la hoja`);
-  assert(page.includes('class="opening'),`menu/${m.n}: falta el bloque de promoción (se oculta con .no-promo)`);
-  assert(html.includes(`href="/menu/${m.n}"`)&&html.includes(`href="downloads/${m.archivo}.png"`),`index: falta la tarjeta del menú ${m.n}`);
+// ---------- Logos ----------
+const logo = read('dist/assets/logo-principal.svg');
+const inverso = read('dist/assets/logo-rojo-blanco.svg');
+const corte = logo.indexOf('<g transform="translate(286 49)">');
+assert(corte > 0, 'logo-principal.svg cambió de estructura');
+assert.equal(inverso.slice(0, corte), logo.slice(0, corte), 'La mascota no debe cambiar de color con las letras');
+assert.equal((inverso.slice(0, corte).match(/#A9322A/g) || []).length, 2, 'La mascota conserva nariz y salchicha rojas');
+assert(!inverso.slice(corte).includes('#A9322A'), 'Las letras del logo inverso deben ser blancas');
+for (const f of ['logo-navidad', 'logo-navidad-letras-blancas', 'simbolo-yoyo-navidad', 'focos', 'nieve', 'nieve-azul'])
+  assert(fs.existsSync(`dist/assets/navidad/${f}.svg`), `Falta assets/navidad/${f}.svg`);
+
+// ---------- 14 menús numerados (imagen + QR + página /menu/N) ----------
+const QR = {x: 786, y: 1506, size: 214};
+for (const m of MENUS) {
+  const url = `${SITIO}/menu/${m.n}`;
+  const base = `dist/downloads/${m.archivo}`;
+  const png = fs.readFileSync(`${base}.png`);
+  assert.equal(png.readUInt32BE(16), 1080, `${m.archivo}: ancho`);
+  assert.equal(png.readUInt32BE(20), 1920, `${m.archivo}: alto`);
+  assert(fs.existsSync(`${base}-preview.webp`), `${m.archivo}: falta la vista previa`);
+  assert(read(`${base}.svg`).includes(`data-url="${url}"`), `${m.archivo}: el QR no apunta a ${url}`);
+  const {data, info} = await sharp(png)
+    .extract({left: QR.x - 10, top: QR.y - 10, width: QR.size + 20, height: QR.size + 20})
+    .resize((QR.size + 20) * 2).ensureAlpha().raw().toBuffer({resolveWithObject: true});
+  assert.equal(jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data, url, `${m.archivo}: el QR del PNG no se lee como ${url}`);
+
+  const archivo = `menu/${m.n}.html`;
+  const page = read(`dist/${archivo}`);
+  revisarEnlaces(archivo, page);
+  assert(page.includes(`<html lang="es-MX" data-temporada="${m.temporada}">`), `${archivo}: temporada`);
+  const clases = ['menu-page', m.tema !== 'classic' && `theme-${m.tema}`, !m.promo && 'no-promo'].filter(Boolean).join(' ');
+  assert(page.includes(`<body class="${clases}">`), `${archivo}: clases del body (esperaba «${clases}»)`);
+  assert(page.includes(`<link rel="canonical" href="${url}">`), `${archivo}: canonical`);
+  assert(!page.includes('designs.js'), `${archivo}: no debe cargar el selector de diseños`);
+  assert(page.includes('class="opening'), `${archivo}: falta el bloque de promoción (se oculta con .no-promo)`);
+  assert(/class="pedir-en-linea"[^>]*href="\/#menu"|href="\/#menu"[^>]*class="pedir-en-linea"/.test(page), `${archivo}: falta el botón para armar el pedido`);
+  revisarAdornos(archivo, page);
+  assert(carta.includes(`href="/menu/${m.n}"`) && carta.includes(`href="/downloads/${m.archivo}.png"`), `carta: falta la tarjeta del menú ${m.n}`);
 }
-assert.equal(fs.readdirSync('dist/menu').filter(f=>f.endsWith('.html')).length,MENUS.length,'Sobran o faltan páginas en dist/menu');
-assert.equal(JSON.parse(read('vercel.json')).cleanUrls,true,'vercel.json necesita cleanUrls para /menu/N');
+assert.equal(fs.readdirSync('dist/menu').filter((f) => f.endsWith('.html')).length, MENUS.length, 'Sobran o faltan páginas en dist/menu');
 
-// ---------- Detalles de diseño ----------
-const white=read('dist/downloads/menu-blanco-rojo.svg');
-assert(white.includes('<rect width="1080" height="1920" fill="#FFFFFF"/>'));
-assert(white.includes('height="216" rx="12" fill="#A9322A"'));
-const whiteSinPromo=read('dist/downloads/menu-blanco-rojo-sin-promo.svg');
-assert(!whiteSinPromo.includes('height="216" rx="12" fill="#A9322A"'),'Sin promo must not have promo box');
-assert(whiteSinPromo.includes('id="mark"'),'Sin promo must include Yoyo mascot mark');
-assert(!read('dist/downloads/menu-navidad-pino-sin-promo.svg').includes('height="216" rx="12"'),'Navidad sin promo no lleva caja de promoción');
+// ---------- Detalles de diseño de las imágenes ----------
+const blanco = read('dist/downloads/menu-blanco-rojo.svg');
+assert(blanco.includes('<rect width="1080" height="1920" fill="#FFFFFF"/>'), 'Blanco y rojo: fondo');
+assert(blanco.includes('height="216" rx="12" fill="#A9322A"'), 'Blanco y rojo: caja de promoción');
+const blancoSinPromo = read('dist/downloads/menu-blanco-rojo-sin-promo.svg');
+assert(!blancoSinPromo.includes('height="216" rx="12" fill="#A9322A"'), 'Sin promo no lleva caja de promoción');
+assert(blancoSinPromo.includes('id="mark"'), 'Sin promo lleva la mascota Yoyo');
+assert(!read('dist/downloads/menu-navidad-pino-sin-promo.svg').includes('height="216" rx="12"'), 'Navidad sin promo no lleva caja de promoción');
 
-console.log(`Verificado: contenido, enlaces, estilos, logos, temporada «${TEMPORADA_ACTIVA}», 4 diseños, adornos navideños iguales en web e imagen, ${MENUS.length} menús (PNG 1080×1920, página /menu/N y QR leído desde el PNG).`);
+// ---------- Vercel ----------
+const vercel = JSON.parse(read('vercel.json'));
+assert.equal(vercel.framework, 'astro', 'vercel.json: framework debe ser astro');
+assert.equal(vercel.buildCommand, 'npm run build', 'vercel.json: buildCommand');
+assert.equal(vercel.outputDirectory, 'dist', 'vercel.json: outputDirectory');
+assert.equal(vercel.cleanUrls, true, 'vercel.json necesita cleanUrls para /carta y /menu/N');
+
+console.log(`Verificado: página para pedir (${catalogoPedido.length} artículos con WhatsApp de respaldo, JSON-LD, imagen para compartir), carta con 4 diseños, temporada «${TEMPORADA_ACTIVA}», adornos navideños en /carta y en cada /menu/N, ${MENUS.length} menús (PNG 1080×1920, QR leído desde el PNG) y vercel.json.`);

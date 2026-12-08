@@ -1,0 +1,34 @@
+---
+/**
+ * Avisos programados (src/data/negocio.ts → avisos). Se publican ocultos y un
+ * script los muestra solo entre `desde` y `hasta` con la fecha de Tuxtla:
+ * se encienden y apagan solos, sin volver a publicar.
+ */
+import { negocio } from '../data/negocio.ts';
+---
+{negocio.avisos.length > 0 && (
+  <div class="avisos contenedor">
+    {negocio.avisos.map((a) => (
+      <aside class="aviso" data-desde={a.desde} data-hasta={a.hasta} role="note" aria-label={a.titulo} hidden>
+        <strong>{a.titulo}</strong>
+        <p>{a.texto}</p>
+      </aside>
+    ))}
+  </div>
+)}
+
+<script>
+  import { vigente } from '../lib/horario.ts';
+  import { negocio } from '../data/negocio.ts';
+  document.querySelectorAll<HTMLElement>('.aviso[data-desde]').forEach((el) => {
+    el.hidden = !vigente(el.dataset.desde!, el.dataset.hasta!, negocio.zonaHoraria);
+  });
+</script>
+
+<style>
+  .avisos { position: relative; z-index: 2; display: grid; gap: 10px; margin-top: -8px; }
+  .aviso { padding: 14px 18px; border-radius: var(--radio-sm); background: var(--oro); color: var(--tinta); box-shadow: var(--sombra); }
+  .aviso[hidden] { display: none; }
+  strong { display: block; font: 800 .78rem/1.2 var(--f-texto); letter-spacing: .14em; text-transform: uppercase; }
+  p { margin-top: 4px; font-weight: 600; }
+</style>

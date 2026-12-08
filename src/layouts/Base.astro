@@ -1,0 +1,11 @@
+---
+/** Páginas de la web para pedir (inicio y 404). */
+import Raiz from './Raiz.astro';
+import '../styles/global.css';
+import type { ComponentProps } from 'astro/types';
+type Props = ComponentProps<typeof Raiz>;
+---
+<Raiz {...Astro.props}>
+  <slot name="head" slot="head" />
+  <slot />
+</Raiz>

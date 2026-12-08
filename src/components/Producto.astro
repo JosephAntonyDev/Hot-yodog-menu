@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import Control from './Control.astro';
+import DogIlustracion from './DogIlustracion.astro';
+import fotoCoca from '../assets/fotos/coca.png';
+import type { Producto } from '../data/menu.ts';
+interface Props {
+  p: Producto;
+}
+const { p } = Astro.props;
+---
+<article class="producto" id={p.id}>
+  <div class:list={['producto__arte', { 'producto__arte--foto': p.foto === 'coca' }]}>
+    {p.foto === 'coca' ? (
+      <Image src={fotoCoca} alt="Botella de Coca-Cola de vidrio" widths={[90, 180]} sizes="90px" class="producto__botella" />
+    ) : (
+      <DogIlustracion ingredientes={p.ingredientes} class="producto__dog" />
+    )}
+  </div>
+  <div class="producto__cuerpo">
+    {p.sello && <span class="producto__sello">{p.sello}</span>}
+    <h4 class="producto__nombre">{p.nombre}</h4>
+    {p.ingredientes.length > 0 ? (
+      <>
+        <p class="sr-only">{p.descripcion}</p>
+        <ul class="ingredientes" aria-hidden="true">
+          {p.ingredientes.map((i) => <li>{i}</li>)}
+        </ul>
+      </>
+    ) : (
+      <p class="producto__desc">{p.descripcion}</p>
+    )}
+    <div class="producto__pie">
+      <p class="precio"><span aria-hidden="true"><span class="precio__signo">$</span>{p.precio}</span><span class="sr-only">{p.precio} pesos</span></p>
+      <Control clave={p.id} nombre={p.nombre} />
+    </div>
+  </div>
+</article>

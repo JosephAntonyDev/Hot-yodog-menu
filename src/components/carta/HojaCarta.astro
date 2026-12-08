@@ -1,0 +1,91 @@
+---
+/**
+ * La hoja de la carta (diseño de las imágenes descargables). Se usa en /carta
+ * (con selector de diseño) y en /menu/N (diseño fijo, lo abre el QR).
+ * Los adornos navideños llevan la clase `solo-navidad`: CSS los muestra solo en
+ * html[data-temporada=navidad]. Lo que lleve la imagen lo lleva la hoja
+ * (ver ADORNOS en verify.mjs).
+ */
+import { negocio } from '../../data/negocio.ts';
+import { categorias, promo, visible } from '../../data/menu.ts';
+import { ARTE, type NombreTemporada, type Tema } from '../../data/temporada.ts';
+import { horarioAgrupado } from '../../lib/horario.ts';
+
+interface Props {
+  temporada: NombreTemporada;
+  tema: Tema;
+}
+const { temporada, tema } = Astro.props;
+const arte = ARTE[temporada];
+const oscuro = tema === 'red' || tema === 'pino';
+const { turnos, cerrado } = horarioAgrupado(negocio.horario);
+const [hora1, hora2] = turnos[0].horas.split(' – ');
+const copo = '<svg class="copo" viewBox="-12 -12 24 24" width="20" height="20" aria-hidden="true"><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5M-3-8.5L0-6L3-8.5M-3 8.5L0 6L3 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const cats = categorias.map((c) => ({ ...c, productos: c.productos.filter(visible) })).filter((c) => c.productos.length);
+---
+<div class="menu-sheet">
+  <header class="masthead">
+    <img src={oscuro ? arte.claro : arte.color} width="1080" height="300" alt="Hot Yo’dog · Hot dogs al vapor estilo Tapachula" />
+    <div class="edition"><span>NUESTRA CARTA</span><span>Al vapor. Con carácter.</span></div>
+  </header>
+  <p class="saludo solo-navidad"><Fragment set:html={copo} />¡Felices fiestas!<Fragment set:html={copo} /></p>
+  <main id="menu">
+    <div class="intro">
+      <h1>¿Qué se te antoja?<img class="destellos solo-navidad" src="/assets/navidad/destellos.svg" width="80" height="70" alt="" aria-hidden="true" /></h1>
+      <p>{negocio.frase}</p>
+    </div>
+    {promo.activa && (
+      <aside class="opening" aria-labelledby="promo-title">
+        <div class="offer-copy"><span class="eyebrow">{promo.etiqueta.toUpperCase()}</span><h2 id="promo-title">{promo.nombre}</h2><p>{promo.descripcion}</p></div>
+        <div class="offer-price"><span>EL COMBO POR</span><strong><small>$</small>{promo.precio}</strong><span>MXN</span></div>
+      </aside>
+    )}
+    <div class="menu-columns">
+      {cats.map((c, i) => (
+        <section aria-labelledby={`${c.id}-title`} class={i === 0 ? 'dogs' : 'drinks'}>
+          <div class="section-title">
+            <span class="section-number">{c.numero}</span>
+            <h2 id={`${c.id}-title`}>{c.nombre}</h2>
+            {i === 0 && <img class="acebo solo-navidad" src="/assets/navidad/acebo.svg" width="72" height="40" alt="" aria-hidden="true" />}
+            {c.nota && <span class="section-note">{c.nota.toUpperCase()}</span>}
+          </div>
+          {c.productos.map((p) => (
+            <article class="menu-item">
+              <div class="item-line"><h3>{p.nombre}</h3><span class="price"><span aria-hidden="true">${p.precio}</span><span class="sr-only">{p.precio} pesos</span></span></div>
+              <p>{p.descripcion}</p>
+            </article>
+          ))}
+          {i === 0 && (
+            <div class="signature">
+              <img src={arte.simbolo} width="240" height="240" alt="" aria-hidden="true" />
+              <p>Hechos al vapor.<br /><strong>Con el carácter de Yoyo.</strong></p>
+            </div>
+          )}
+          {i === cats.length - 1 && <p class="currency">Todos los precios están en pesos mexicanos.</p>}
+        </section>
+      ))}
+    </div>
+    <section class="service" aria-label="Horario y servicio a domicilio">
+      <div>
+        <span class="eyebrow">HORARIO DE SERVICIO</span>
+        <h2>{turnos[0].dias}</h2>
+        <p class="hours">{hora1} <span>—</span> {hora2}</p>
+        {cerrado && <p class="closed-days">{cerrado} cerrado</p>}
+      </div>
+      {negocio.domicilio.disponible && (
+        <div><span class="eyebrow">TAMBIÉN VAMOS HASTA TI</span><h2>Servicio a domicilio</h2><p>{negocio.domicilio.nota}</p></div>
+      )}
+    </section>
+    <section class="location" aria-labelledby="location-title">
+      <div class="menu-contact">
+        <span class="eyebrow">PEDIDOS POR WHATSAPP</span>
+        <a class="contact-number" href={`https://wa.me/${negocio.telefono.whatsapp}`} target="_blank" rel="noopener noreferrer">{negocio.telefono.visible}</a>
+        <a href={`tel:${negocio.telefono.tel}`}>Llamar al negocio</a>
+      </div>
+      <h2 class="eyebrow" id="location-title">ENCUÉNTRANOS AQUÍ</h2>
+      <address>{negocio.direccion.lineas[0]}<br />{negocio.direccion.lineas[1]}</address>
+      <a href={negocio.direccion.mapa} target="_blank" rel="noopener noreferrer">Abrir ubicación en el mapa ↗</a>
+    </section>
+  </main>
+  <footer><span>HOT YO’DOG</span><span>De Tapachula, con sabor.</span><a href="#menu">Volver al menú ↑</a></footer>
+</div>

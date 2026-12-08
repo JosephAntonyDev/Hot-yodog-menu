@@ -1,0 +1,26 @@
+---
+/**
+ * Botón "Agregar" y contador − n +. Es HTML estático: el carrito (Pedido.tsx)
+ * escucha los clics por data-agregar / data-quitar y marca data-cantidad.
+ * Sin JavaScript, "Agregar" es un enlace normal a WhatsApp con ese producto.
+ */
+import Icono from './Icono.astro';
+import { waLink } from '../data/negocio.ts';
+interface Props {
+  clave: string;
+  nombre: string;
+  /** Sobre fondo tomate (combo). */
+  claro?: boolean;
+}
+const { clave, nombre, claro = false } = Astro.props;
+---
+<div class:list={['control', { 'control--claro': claro }]} data-control={clave}>
+  <a class="control__agregar" href={waLink(`¡Hola, Hot Yo’dog! Quiero pedir: 1 ${nombre} 🌭`)} target="_blank" rel="noopener" data-agregar={clave}>
+    <Icono nombre="mas" tam={20} /> Agregar
+  </a>
+  <div class="control__pasos" role="group" aria-label={`Cantidad: ${nombre}`}>
+    <button type="button" data-quitar={clave} aria-label={`Quitar uno: ${nombre}`}><Icono nombre="menos" tam={20} /></button>
+    <output data-cantidad-de={clave}>0</output>
+    <button type="button" data-agregar={clave} aria-label={`Agregar otro: ${nombre}`}><Icono nombre="mas" tam={20} /></button>
+  </div>
+</div>

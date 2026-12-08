@@ -1,0 +1,74 @@
+---
+/**
+ * /carta: la carta en una hoja, con selector de temporada, diseño y promoción
+ * (public/designs.js) y las imágenes descargables con QR.
+ */
+import CartaLayout from '../layouts/CartaLayout.astro';
+import HojaCarta from '../components/carta/HojaCarta.astro';
+import { ARTE, COLOR_TEMA, MENUS, TEMPORADA_ACTIVA, type NombreTemporada } from '../data/temporada.ts';
+import { negocio } from '../data/negocio.ts';
+import { promo } from '../data/menu.ts';
+
+const grupos: { temporada: NombreTemporada; promo: boolean; titulo: string; detalle: string }[] = [
+  { temporada: 'navidad', promo: true, titulo: 'Navidad · Con promoción especial', detalle: `Yoyo con gorro, focos y nieve · ${promo.nombre} por $${promo.precio}` },
+  { temporada: 'navidad', promo: false, titulo: 'Navidad · Carta regular (sin promoción)', detalle: 'Para toda la temporada, del 1 de diciembre al 6 de enero' },
+  { temporada: 'normal', promo: true, titulo: 'Con promoción especial', detalle: `${promo.nombre} por $${promo.precio}` },
+  { temporada: 'normal', promo: false, titulo: 'Carta regular (sin promoción)', detalle: 'Menú permanente con el sello de Yoyo' },
+];
+---
+<CartaLayout
+  titulo="Carta · Hot Yo’dog"
+  descripcion={`La carta de ${negocio.nombre} en una sola hoja: precios, horario y QR. Para imprimir, compartir por WhatsApp o subir a estados.`}
+  colorTema={COLOR_TEMA.classic}
+>
+  <script src="/designs.js" defer slot="head"></script>
+  <nav class="design-switch" aria-label="Diseño del menú" hidden>
+    <a class="volver" href="/">← Pedir en línea</a>
+    <div class="switch-group season-group">
+      <span>Temporada</span>
+      <button type="button" data-season="normal" aria-pressed={TEMPORADA_ACTIVA === 'normal' ? 'true' : 'false'}><img src={ARTE.normal.simbolo} alt="" width="24" height="24" />Normal</button>
+      <button type="button" data-season="navidad" aria-pressed={TEMPORADA_ACTIVA === 'navidad' ? 'true' : 'false'}><img src={ARTE.navidad.simbolo} alt="" width="24" height="24" />Navidad</button>
+    </div>
+    <div class="switch-group">
+      <span>Diseño</span>
+      <button type="button" data-theme="classic" aria-pressed="true">Clásico</button>
+      <button type="button" data-theme="red" aria-pressed="false">Rojo y blanco</button>
+      <button type="button" data-theme="white" aria-pressed="false">Blanco y rojo</button>
+      <button type="button" data-theme="pino" aria-pressed="false" class="solo-navidad">Pino</button>
+    </div>
+    <div class="switch-group">
+      <span>Promoción</span>
+      <button type="button" data-promo="true" aria-pressed="true">Con promo</button>
+      <button type="button" data-promo="false" aria-pressed="false">Sin promo</button>
+    </div>
+    <a href="#descargas">Descargar imágenes ↓</a>
+  </nav>
+
+  <HojaCarta temporada={TEMPORADA_ACTIVA} tema="classic" />
+
+  <section class="social-downloads" id="descargas" aria-labelledby="downloads-title">
+    <h2 id="downloads-title">El menú, listo para compartir.</h2>
+    <p>PNG de 1080 × 1920 px para historias y estados. Cada imagen trae un QR que abre ese mismo menú en línea.</p>
+    {(['navidad', 'normal'] as const).map((t) => (
+      <div class="season-downloads" data-season={t}>
+        {grupos.filter((g) => g.temporada === t).map((g) => (
+          <>
+            <div class="download-section-heading"><h3>{g.titulo}</h3><span>{g.detalle}</span></div>
+            <div class="download-grid">
+              {MENUS.filter((m) => m.temporada === g.temporada && m.promo === g.promo).map((m) => (
+                <article>
+                  <img src={`/downloads/${m.archivo}-preview.webp`} width="324" height="576" loading="lazy"
+                    alt={`Menú ${m.nombre.toLowerCase()}${m.promo ? ' con promoción' : ' sin promoción'}, precios, horario y QR`} />
+                  <h4>{m.nombre}{m.promo ? '' : ' (sin promo)'}</h4>
+                  <p class="menu-link">Menú {m.n} · <a href={`/menu/${m.n}`}>Abrir en línea ↗</a></p>
+                  <a class="download" href={`/downloads/${m.archivo}.png`} download={`hot-yodog-${m.archivo}.png`}>Descargar {m.promo ? 'con' : 'sin'} promo ↓</a>
+                </article>
+              ))}
+            </div>
+          </>
+        ))}
+      </div>
+    ))}
+    <p class="season-hint">¿Buscas los otros diseños? Cambia la temporada arriba.</p>
+  </section>
+</CartaLayout>

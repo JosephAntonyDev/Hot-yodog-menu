@@ -1,0 +1,97 @@
+---
+import Icono from './Icono.astro';
+import EstadoHorario from './EstadoHorario.tsx';
+import { DIAS, negocio, waLink } from '../data/negocio.ts';
+import { hora12, resumenHorario } from '../lib/horario.ts';
+
+// La semana empieza en lunes, como la leemos en México.
+const semana = [1, 2, 3, 4, 5, 6, 0].map((d) => {
+  const t = negocio.horario.find((x) => x.dia === d);
+  return { d, dia: DIAS[d], horas: t ? `${hora12(t.abre)} – ${hora12(t.cierra)}` : 'Cerrado' };
+});
+---
+<section class="info" id="visitanos" aria-labelledby="info-titulo">
+  <div class="contenedor">
+    <p class="ceja"><Icono nombre="reloj" tam={18} /> Horario y ubicación</p>
+    <h2 id="info-titulo" class="titulo-seccion">Aquí andamos</h2>
+
+    <div class="info__rejilla">
+      <article class="tarjeta tarjeta--horario">
+        <h3><Icono nombre="reloj" /> Horario</h3>
+        <ul class="semana">
+          {semana.map((s) => (
+            <li data-dia={s.d} class:list={{ 'semana--cerrado': s.horas === 'Cerrado' }}>
+              <span>{s.dia}</span><span>{s.horas}</span>
+            </li>
+          ))}
+        </ul>
+        <EstadoHorario
+          client:visible
+          className="estado--info"
+          horario={negocio.horario}
+          zona={negocio.zonaHoraria}
+          cerrados={negocio.diasCerrados}
+          resumen={resumenHorario(negocio.horario)}
+        />
+      </article>
+
+      {negocio.domicilio.disponible && (
+        <article class="tarjeta">
+          <h3><Icono nombre="moto" /> A domicilio</h3>
+          <p>{negocio.domicilio.nota}</p>
+          <p>Pídelo por WhatsApp con tu dirección y te confirmamos el costo.</p>
+        </article>
+      )}
+
+      <article class="tarjeta">
+        <h3><Icono nombre="ubicacion" /> Dónde estamos</h3>
+        <address>{negocio.direccion.lineas.map((l) => <span>{l}</span>)}</address>
+        <a class="enlace" href={negocio.direccion.mapa} target="_blank" rel="noopener">Abrir en el mapa <Icono nombre="flecha" tam={18} /></a>
+      </article>
+
+      <article class="tarjeta tarjeta--wa">
+        <h3><Icono nombre="whatsapp" /> Pedidos por WhatsApp</h3>
+        <a class="tarjeta__numero" href={waLink('¡Hola, Hot Yo’dog! Quiero hacer un pedido 🌭')} target="_blank" rel="noopener">{negocio.telefono.visible}</a>
+        <a class="enlace" href={`tel:${negocio.telefono.tel}`}><Icono nombre="telefono" tam={18} /> Llamar al negocio</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Marca el día de hoy (hora de Tuxtla) en la tabla del horario.
+  import { ahoraEn } from '../lib/horario.ts';
+  import { negocio } from '../data/negocio.ts';
+  const { dia } = ahoraEn(negocio.zonaHoraria);
+  document.querySelector(`.semana li[data-dia="${dia}"]`)?.classList.add('semana--hoy');
+</script>
+
+<style>
+  .info { padding: clamp(40px, 7vw, 76px) 0; background: var(--papel); border-top: 2px dashed var(--linea); }
+  .info__rejilla { display: grid; gap: 14px; margin-top: 22px; }
+  @media (min-width: 760px) { .info__rejilla { grid-template-columns: repeat(2, 1fr); } .tarjeta--horario { grid-row: span 2; } }
+  @media (min-width: 1020px) { .info__rejilla { grid-template-columns: 1.15fr 1fr 1fr; } }
+  .tarjeta { display: grid; align-content: start; gap: 10px; padding: 20px; border-radius: var(--radio); background: var(--crema); }
+  .tarjeta h3 { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; color: var(--tinta); }
+  .tarjeta h3 :global(svg) { color: var(--tomate); }
+  .tarjeta p, address { color: var(--tinta-suave); font-style: normal; }
+  address { display: grid; }
+  .enlace {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; justify-self: start;
+    font-weight: 800; color: var(--tomate); text-decoration: underline; text-underline-offset: 4px;
+  }
+  .tarjeta__numero { font: 400 clamp(1.6rem, 6vw, 2rem)/1.1 var(--f-display); color: var(--tomate); text-decoration: none; }
+  .tarjeta--wa { background: var(--tinta); }
+  .tarjeta--wa h3 { color: var(--crema); }
+  .tarjeta--wa h3 :global(svg) { color: #5ee08a; }
+  .tarjeta--wa .tarjeta__numero { color: var(--oro); }
+  .tarjeta--wa .enlace { color: var(--crema); }
+
+  .semana { display: grid; gap: 2px; padding: 0; list-style: none; }
+  .semana li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+  .semana li span:first-child { font-weight: 700; }
+  .semana--cerrado { color: var(--tinta-suave); }
+  .semana :global(.semana--hoy) { background: var(--tomate); color: #fff; }
+  .semana :global(.semana--hoy) span:first-child::after { content: ' · hoy'; font-weight: 600; opacity: .85; }
+  .tarjeta :global(.estado--info) { margin-top: 6px; font-size: .95rem; color: var(--tinta); }
+</style>

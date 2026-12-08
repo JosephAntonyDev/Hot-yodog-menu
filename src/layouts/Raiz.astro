@@ -1,0 +1,72 @@
+---
+/**
+ * Documento común a todas las páginas: <head> con vista previa para WhatsApp/Facebook,
+ * fuentes (WOFF2 con subset) y temporada. Los estilos los pone cada layout.
+ */
+import '@fontsource/lilita-one/400.css';
+import '@fontsource-variable/dm-sans/wght.css';
+import lilita from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2?url';
+import dmSans from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import { negocio } from '../data/negocio.ts';
+import { TEMPORADA_ACTIVA, type NombreTemporada } from '../data/temporada.ts';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  temporada?: NombreTemporada;
+  colorTema?: string;
+  indexar?: boolean;
+  jsonLd?: Record<string, unknown>;
+  claseBody?: string;
+}
+const {
+  titulo,
+  descripcion,
+  temporada = TEMPORADA_ACTIVA,
+  colorTema = '#A9322A',
+  indexar = true,
+  jsonLd,
+  claseBody,
+} = Astro.props;
+
+// build.format 'file' genera /carta.html; Vercel (cleanUrls) lo sirve como /carta.
+const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site);
+const ogImage = new URL('/og-image.jpg', Astro.site);
+---
+<!doctype html>
+<html lang="es-MX" data-temporada={temporada}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonical} />
+    {!indexar && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={colorTema} />
+
+    <link rel="preload" href={lilita} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={dmSans} as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/assets/simbolo-yoyo.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={negocio.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${negocio.nombre}: hot dogs al vapor estilo Tapachula`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body class={claseBody}>
+    <slot />
+  </body>
+</html>

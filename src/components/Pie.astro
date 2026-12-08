@@ -1,0 +1,38 @@
+---
+import Icono from './Icono.astro';
+import { negocio, waLink } from '../data/negocio.ts';
+import { ARTE, TEMPORADA_ACTIVA } from '../data/temporada.ts';
+const redes = (
+  [
+    ['facebook', 'Facebook', negocio.redes.facebook],
+    ['instagram', 'Instagram', negocio.redes.instagram],
+    ['tiktok', 'TikTok', negocio.redes.tiktok],
+  ] as const
+).filter(([, , url]) => url);
+---
+<footer class="pie">
+  <div class="contenedor pie__in">
+    <img src={ARTE[TEMPORADA_ACTIVA].simbolo} width="72" height="72" alt="" />
+    <p class="pie__frase">De Tapachula, con sabor.</p>
+    <nav aria-label="Enlaces">
+      <a href="#menu">Menú</a>
+      <a href="/carta">Carta para imprimir</a>
+      <a href={waLink()} target="_blank" rel="noopener">WhatsApp</a>
+      <a href={`tel:${negocio.telefono.tel}`}>Llamar</a>
+      {redes.map(([icono, nombre, url]) => (
+        <a href={url} target="_blank" rel="noopener"><Icono nombre={icono} tam={18} /> {nombre}</a>
+      ))}
+    </nav>
+    <p class="pie__legal">© {new Date().getFullYear()} {negocio.nombre} · {negocio.ciudad}</p>
+  </div>
+</footer>
+
+<style>
+  .pie { padding: 40px 0 32px; background: var(--tinta); color: var(--crema); text-align: center; }
+  .pie__in { display: grid; justify-items: center; gap: 12px; }
+  img { width: 72px; height: 72px; padding: 6px; border-radius: 50%; background: var(--crema); }
+  .pie__frase { font: 400 1.5rem/1.1 var(--f-display); }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+  nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--crema); text-underline-offset: 4px; }
+  .pie__legal { font-size: .82rem; color: rgb(255 245 223 / 70%); }
+</style>

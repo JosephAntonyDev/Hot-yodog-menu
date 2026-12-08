@@ -1,9 +1,0 @@
-{
-  "name": "hot-yodog-menu-tools",
-  "private": true,
-  "description": "Solo para generar imágenes y QR en tu computadora (node generate-social.mjs). La web publicada no instala nada.",
-  "devDependencies": {
-    "jsqr": "^1.4.0",
-    "qrcode": "^1.5.4"
-  }
-}

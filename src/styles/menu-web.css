@@ -1,0 +1,117 @@
+/* Menú para pedir: combo, categorías, tarjetas y contador. */
+.menu { padding: clamp(36px, 7vw, 72px) 0 clamp(40px, 7vw, 80px); }
+.menu__cabeza { display: grid; gap: 6px; margin-bottom: clamp(22px, 4vw, 34px); }
+.menu__nota { margin-top: 26px; color: var(--tinta-suave); font-size: .9rem; }
+
+/* ── Combo: la tarjeta protagonista ── */
+.combo {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; gap: 4px;
+  padding: 22px 20px 22px; border-radius: calc(var(--radio) + 6px);
+  background: linear-gradient(160deg, #b8392f, var(--tomate) 55%, var(--tomate-osc));
+  color: #fff; box-shadow: var(--sombra-alta);
+}
+.combo::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .07;
+  background: url('/assets/patron-yoyo.svg') 0 0 / 130px;
+}
+.combo__foto { margin: -6px -8px 0; }
+.combo__foto img { width: min(100%, 420px); height: auto; margin-inline: auto; filter: drop-shadow(0 20px 22px rgb(60 10 6 / 45%)); }
+.combo__cuerpo { display: grid; gap: 10px; justify-items: start; }
+.combo__ceja {
+  display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--crema); color: var(--tomate);
+  font: 800 .75rem/1 var(--f-texto); letter-spacing: .14em; text-transform: uppercase;
+}
+.combo__titulo { font-size: clamp(1.75rem, 6.4vw, 2.6rem); line-height: 1.02; text-wrap: balance; }
+.combo__desc { color: rgb(255 255 255 / 88%); }
+.combo__precios { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+.precio--combo { font-size: 3.6rem; color: var(--crema); }
+.combo__ahorro { display: grid; gap: 4px; font-size: .9rem; color: rgb(255 255 255 / 85%); }
+.combo__ahorro s { text-decoration-thickness: 2px; }
+.combo__ahorro strong {
+  justify-self: start; padding: 5px 10px; border-radius: 8px; background: var(--oro); color: var(--tinta);
+  font: 800 .9rem/1 var(--f-texto); transform: rotate(-2deg);
+}
+@media (min-width: 760px) {
+  .combo { grid-template-columns: 340px 1fr; align-items: center; gap: 28px; padding: 28px 34px; }
+  .combo__foto { margin: 0; }
+}
+
+/* ── Categorías ── */
+.categoria { margin-top: clamp(34px, 6vw, 54px); }
+.categoria__titulo {
+  display: flex; align-items: baseline; gap: 10px; padding-bottom: 12px; margin-bottom: 18px;
+  border-bottom: 3px solid var(--tinta); font-size: clamp(1.7rem, 5.5vw, 2.2rem);
+}
+.categoria__num { font: 800 .85rem/1 var(--f-texto); color: var(--tomate); }
+.categoria__titulo small {
+  margin-left: auto; font: 800 .75rem/1 var(--f-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-suave);
+}
+.productos { display: grid; gap: 14px; }
+@media (min-width: 700px) { .productos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1020px) { .productos { grid-template-columns: repeat(3, 1fr); } }
+
+/* ── Tarjeta de producto ── */
+.producto {
+  display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: start;
+  padding: 16px; border-radius: var(--radio); background: var(--papel);
+  box-shadow: var(--sombra), inset 0 0 0 1px rgb(37 35 31 / 5%);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.producto[data-cantidad] { box-shadow: var(--sombra), inset 0 0 0 2px var(--tomate); }
+.producto__arte {
+  display: grid; place-items: center; aspect-ratio: 1; border-radius: 18px;
+  background: radial-gradient(circle at 50% 60%, #fff 0%, var(--azul-niebla) 72%);
+}
+.producto__dog { width: 92%; height: auto; }
+.producto__arte--foto { background: radial-gradient(circle at 50% 70%, #fff 0%, #fbe3dc 75%); }
+.producto__botella { width: auto; height: 88%; max-height: 96px; object-fit: contain; filter: drop-shadow(0 8px 8px rgb(0 0 0 / 22%)); }
+.producto__cuerpo { display: grid; gap: 8px; min-width: 0; }
+.producto__sello {
+  justify-self: start; padding: 4px 9px; border-radius: 999px; background: var(--azul-niebla); color: #1f4f6b;
+  font: 800 .72rem/1.2 var(--f-texto); letter-spacing: .06em; text-transform: uppercase;
+}
+.producto__nombre { font: 400 1.6rem/1.05 var(--f-display); }
+.producto__desc { color: var(--tinta-suave); font-size: .95rem; }
+.ingredientes { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.ingredientes li {
+  padding: 3px 9px; border-radius: 8px; background: var(--crema-2); color: var(--tinta-suave);
+  font-size: .82rem; font-weight: 600;
+}
+.producto__pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+
+/* ── Control: Agregar → − n + ── */
+.control { display: flex; }
+.control__agregar {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 18px 0 14px; border-radius: 999px;
+  background: var(--tomate); color: #fff; font-weight: 800; text-decoration: none;
+  box-shadow: 0 8px 18px -10px rgb(142 42 35 / 80%); transition: background-color .15s ease, transform .12s ease;
+}
+.control__agregar:hover { background: var(--tomate-osc); }
+.control__agregar:active { transform: scale(.97); }
+.control__pasos { display: none; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--tomate); }
+.control__pasos button {
+  width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: var(--papel); color: var(--tomate); cursor: pointer;
+}
+.control__pasos button:active { transform: scale(.94); }
+.control__pasos output { min-width: 30px; text-align: center; color: #fff; font: 400 1.35rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+[data-cantidad] > .control__agregar { display: none; }
+[data-cantidad] > .control__pasos { display: inline-flex; }
+.control--claro .control__agregar { background: var(--crema); color: var(--tomate); box-shadow: 0 10px 22px -10px rgb(0 0 0 / 55%); }
+.control--claro .control__agregar:hover { background: #fff; }
+.control--claro .control__pasos { background: var(--crema); }
+.control--claro .control__pasos button { background: var(--tomate); color: #fff; }
+.control--claro .control__pasos output { color: var(--tomate); }
+.pulso { animation: pulso .35s ease; }
+@keyframes pulso { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .pulso { animation: none; } }
+
+/* ── Estado (Abierto / Cerrado) ── */
+.estado { display: inline-flex; align-items: center; gap: 10px; }
+.estado__punto { flex: none; width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: .55; }
+.estado--abierto .estado__punto { background: #5ee08a; opacity: 1; box-shadow: 0 0 0 0 rgb(94 224 138 / 60%); animation: latido 2s ease-out infinite; }
+.estado--pronto .estado__punto { background: var(--oro); opacity: 1; }
+.estado--cerrado .estado__punto { background: #ffb4a8; opacity: 1; }
+@keyframes latido { 70% { box-shadow: 0 0 0 8px rgb(94 224 138 / 0%); } 100% { box-shadow: 0 0 0 0 rgb(94 224 138 / 0%); } }
+@media (prefers-reduced-motion: reduce) { .estado__punto { animation: none !important; } }

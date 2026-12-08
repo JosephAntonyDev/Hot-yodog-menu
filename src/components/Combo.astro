@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import Control from './Control.astro';
+import fotoCombo from '../assets/fotos/hotdog-coca.png';
+import { promo, precioSeparado, ahorroPromo } from '../data/menu.ts';
+---
+<article class="combo" id="combo" aria-labelledby="combo-titulo">
+  <div class="combo__foto">
+    <Image src={fotoCombo} alt="" widths={[320, 480, 640]} sizes="(min-width: 760px) 340px, 80vw" />
+  </div>
+  <div class="combo__cuerpo">
+    <p class="combo__ceja">{promo.etiqueta}</p>
+    <h3 id="combo-titulo" class="combo__titulo">{promo.nombre}</h3>
+    <p class="combo__desc">{promo.descripcion}</p>
+    <div class="combo__precios">
+      <p class="precio precio--combo"><span aria-hidden="true"><span class="precio__signo">$</span>{promo.precio}</span><span class="sr-only">{promo.precio} pesos</span></p>
+      {ahorroPromo > 0 && (
+        <p class="combo__ahorro">
+          <span>Por separado <s>${precioSeparado}</s></span>
+          <strong>Ahorras ${ahorroPromo}</strong>
+        </p>
+      )}
+    </div>
+    <Control clave="combo" nombre="Combo (hot dog combinado + Coca-Cola de vidrio)" claro />
+  </div>
+</article>

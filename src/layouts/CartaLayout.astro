@@ -1,0 +1,12 @@
+---
+/** Páginas de la carta: /carta (con selector) y /menu/N (diseño fijo, las abre el QR). */
+import Raiz from './Raiz.astro';
+import '../styles/carta.css';
+import type { ComponentProps } from 'astro/types';
+type Props = ComponentProps<typeof Raiz>;
+---
+<Raiz {...Astro.props}>
+  <slot name="head" slot="head" />
+  <a class="skip" href="#menu">Saltar al menú</a>
+  <slot />
+</Raiz>

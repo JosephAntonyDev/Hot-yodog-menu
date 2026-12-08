@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Aviso from '../components/Aviso.astro';
+import ComoPedir from '../components/ComoPedir.astro';
+import SeccionMenu from '../components/SeccionMenu.astro';
+import CartaBanner from '../components/CartaBanner.astro';
+import Info from '../components/Info.astro';
+import Pie from '../components/Pie.astro';
+import Pedido from '../components/Pedido.tsx';
+import '../styles/menu-web.css';
+import '../styles/pedido.css';
+import { catalogoPedido, categorias, promo, visible } from '../data/menu.ts';
+import { negocio } from '../data/negocio.ts';
+
+const site = Astro.site!;
+const diasSchema = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: negocio.nombre,
+  description: `${negocio.lema} ${negocio.frase}`,
+  url: site.href,
+  image: new URL('/og-image.jpg', site).href,
+  logo: new URL('/apple-touch-icon.png', site).href,
+  telephone: negocio.telefono.tel,
+  servesCuisine: ['Hot dogs', 'Comida mexicana'],
+  priceRange: '$',
+  acceptsReservations: false,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: negocio.direccion.lineas[0],
+    addressLocality: 'Tuxtla Gutiérrez',
+    addressRegion: 'Chiapas',
+    postalCode: '29080',
+    addressCountry: 'MX',
+  },
+  openingHoursSpecification: negocio.horario.map((t) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: diasSchema[t.dia],
+    opens: t.abre,
+    closes: t.cierra,
+  })),
+  hasMenu: {
+    '@type': 'Menu',
+    hasMenuSection: [
+      ...(promo.activa
+        ? [{ '@type': 'MenuSection', name: promo.etiqueta, hasMenuItem: [{ '@type': 'MenuItem', name: promo.nombre, description: promo.descripcion, offers: { '@type': 'Offer', price: promo.precio, priceCurrency: 'MXN' } }] }]
+        : []),
+      ...categorias.map((c) => ({
+        '@type': 'MenuSection',
+        name: c.nombre,
+        hasMenuItem: c.productos.filter(visible).map((p) => ({
+          '@type': 'MenuItem',
+          name: p.nombre,
+          description: p.descripcion,
+          offers: { '@type': 'Offer', price: p.precio, priceCurrency: 'MXN' },
+        })),
+      })),
+    ],
+  },
+};
+---
+<Base
+  titulo="Hot Yo’dog · Pide por WhatsApp | Hot dogs al vapor estilo Tapachula"
+  descripcion={`Hot dogs al vapor estilo Tapachula en ${negocio.ciudad}. Arma tu pedido y envíalo por WhatsApp: a domicilio o para pasar por él. Martes a sábado, 7:20 p. m. a 11:30 p. m.`}
+  jsonLd={jsonLd}
+>
+  <a class="saltar" href="#menu">Saltar al menú</a>
+  <Encabezado />
+  <Aviso />
+  <ComoPedir />
+  <main>
+    <SeccionMenu />
+    <CartaBanner />
+    <Info />
+  </main>
+  <Pie />
+  <Pedido
+    client:idle
+    catalogo={catalogoPedido}
+    whatsapp={negocio.telefono.whatsapp}
+    horario={negocio.horario}
+    zona={negocio.zonaHoraria}
+    cerrados={negocio.diasCerrados}
+    metodosPago={negocio.pago.metodos}
+    domicilio={negocio.domicilio.disponible}
+    notaEnvio={negocio.domicilio.nota}
+  />
+</Base>

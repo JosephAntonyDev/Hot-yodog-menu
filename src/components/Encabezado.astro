@@ -1,0 +1,169 @@
+---
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import EstadoHorario from './EstadoHorario.tsx';
+import fotoDog from '../assets/fotos/hotdog.png';
+import { negocio, waLink } from '../data/negocio.ts';
+import { promo } from '../data/menu.ts';
+import { ARTE, TEMPORADA_ACTIVA } from '../data/temporada.ts';
+import { resumenHorario } from '../lib/horario.ts';
+
+const navidad = TEMPORADA_ACTIVA === 'navidad';
+const logo = ARTE[TEMPORADA_ACTIVA].claro;
+---
+<header class:list={['hero', { 'hero--navidad': navidad }]}>
+  <div class="hero__patron" aria-hidden="true"></div>
+  {navidad && <div class="hero__nieve" aria-hidden="true"></div>}
+  {navidad && <div class="hero__focos" aria-hidden="true"></div>}
+
+  <div class="contenedor hero__barra">
+    <img class="hero__logo" src={logo} width="1080" height="300" alt={`${negocio.nombre}: hot dogs al vapor estilo Tapachula`} />
+    <a class="hero__donde" href="#visitanos"><Icono nombre="ubicacion" tam={18} /> <span>Horario y ubicación</span></a>
+  </div>
+
+  <div class="contenedor hero__in">
+    <div class="hero__texto">
+      <p class="hero__ceja">Hot dogs al vapor · Estilo Tapachula</p>
+      <h1 class="hero__titulo">El sabor de Tapachula, <span>entre dos panes.</span></h1>
+      {navidad && (
+        <p class="hero__saludo">
+          <svg viewBox="-12 -12 24 24" width="18" height="18" aria-hidden="true"><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5M-3-8.5L0-6L3-8.5M-3 8.5L0 6L3 8.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          ¡Felices fiestas!
+        </p>
+      )}
+      <EstadoHorario
+        client:load
+        className="estado--hero"
+        horario={negocio.horario}
+        zona={negocio.zonaHoraria}
+        cerrados={negocio.diasCerrados}
+        resumen={resumenHorario(negocio.horario)}
+      />
+      <div class="hero__ctas">
+        <a class="boton boton--crema" href="#menu">Arma tu pedido <Icono nombre="abajo" tam={20} /></a>
+        <a class="boton boton--fantasma" href={waLink('¡Hola, Hot Yo’dog! Quiero hacer un pedido 🌭')} target="_blank" rel="noopener">
+          <Icono nombre="whatsapp" /> Pedir por WhatsApp
+        </a>
+      </div>
+      <p class="hero__envio">
+        <Icono nombre="moto" tam={20} />
+        Pasas por él o te lo llevamos{negocio.domicilio.disponible ? ' (envío con costo extra)' : ''}.
+      </p>
+    </div>
+
+    <figure class="hero__foto">
+      <svg class="vapor" viewBox="0 0 220 140" aria-hidden="true">
+        <path d="M60 130c-22-30 22-42 0-80s18-40 6-48" />
+        <path d="M110 130c-22-30 22-42 0-80s18-40 6-48" />
+        <path d="M160 130c-22-30 22-42 0-80s18-40 6-48" />
+      </svg>
+      <Image
+        src={fotoDog}
+        alt="Hot dog al vapor con jamón y tomate, en plato rojo"
+        widths={[360, 540, 785]}
+        sizes="(min-width: 900px) 520px, 92vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      {promo.activa && (
+        <figcaption class="hero__sello">
+          <span>Combo</span>
+          <strong><small>$</small>{promo.precio}</strong>
+        </figcaption>
+      )}
+    </figure>
+  </div>
+  <div class="hero__borde" aria-hidden="true"></div>
+</header>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(90% 70% at 80% 10%, rgb(255 255 255 / 10%), transparent 60%),
+      linear-gradient(170deg, #b8392f 0%, var(--tomate) 45%, var(--tomate-osc) 100%);
+    padding: 14px 0 clamp(54px, 9vw, 96px);
+  }
+  .hero__patron {
+    position: absolute; inset: 0; z-index: -1; opacity: .07;
+    background: url('/assets/patron-yoyo.svg') 0 0 / 150px;
+    mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
+  }
+  .hero__nieve { position: absolute; inset: 0; z-index: -1; opacity: .55; background: url('/assets/navidad/nieve.svg') 0 0 / 300px; }
+  .hero__focos {
+    position: absolute; inset: 0 0 auto; height: 70px; pointer-events: none;
+    background: url('/assets/navidad/destello.svg') center -6px / 28px no-repeat,
+      url('/assets/navidad/focos.svg') calc(50% + 210px) top / auto 70px repeat-x;
+  }
+  .hero--navidad { padding-top: 58px; }
+
+  .hero__barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .hero__logo { width: clamp(170px, 46vw, 250px); height: auto; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 22%)); }
+  .hero__donde {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px;
+    font-weight: 700; font-size: .9rem; color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgb(255 255 255 / 45%);
+  }
+  @media (max-width: 420px) { .hero__donde span { display: none; } .hero__donde { padding: 0 10px; } }
+
+  .hero__in { display: grid; gap: 8px; margin-top: clamp(12px, 3vw, 28px); }
+  .hero__texto { display: grid; justify-items: start; gap: 14px; }
+  .hero__ceja { font: 800 .78rem/1.2 var(--f-texto); letter-spacing: .16em; text-transform: uppercase; color: var(--crema); opacity: .9; }
+  .hero__titulo { font-size: clamp(2.6rem, 11vw, 4.6rem); line-height: .98; text-wrap: balance; text-shadow: 0 3px 0 rgb(0 0 0 / 14%); }
+  .hero__titulo span { color: var(--crema); }
+  .hero__saludo {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px;
+    background: var(--pino); color: var(--crema); font: 400 1.15rem/1.1 var(--f-display);
+    box-shadow: 0 8px 18px -10px rgb(0 0 0 / 50%);
+  }
+  .hero__saludo svg { color: var(--oro); }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .hero__envio { display: flex; align-items: center; gap: 8px; font-size: .95rem; color: rgb(255 255 255 / 88%); }
+  .hero__envio svg { flex: none; }
+
+  .hero__foto { position: relative; margin: 6px -6px 0; }
+  .hero__foto img { width: 100%; height: auto; filter: drop-shadow(0 26px 26px rgb(60 10 6 / 45%)); }
+  .vapor {
+    position: absolute; left: 50%; top: -14%; width: 50%; transform: translateX(-50%);
+    fill: none; stroke: rgb(255 255 255 / 55%); stroke-width: 7; stroke-linecap: round;
+  }
+  .vapor path { animation: vapor 3.6s ease-in-out infinite; opacity: 0; }
+  .vapor path:nth-child(2) { animation-delay: 1.2s; }
+  .vapor path:nth-child(3) { animation-delay: 2.4s; }
+  @keyframes vapor {
+    0% { opacity: 0; transform: translateY(14px) scaleY(.85); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-22px) scaleY(1.05); }
+  }
+  @media (prefers-reduced-motion: reduce) { .vapor path { animation: none; opacity: .7; } }
+
+  .hero__sello {
+    position: absolute; right: 2%; bottom: 4%; display: grid; place-items: center; width: 104px; aspect-ratio: 1;
+    border-radius: 50%; background: var(--crema); color: var(--tomate); transform: rotate(-10deg);
+    box-shadow: 0 0 0 5px var(--tomate), 0 0 0 7px var(--crema), 0 14px 26px -8px rgb(0 0 0 / 50%);
+    text-align: center; line-height: 1;
+  }
+  .hero__sello span { font: 800 .72rem/1 var(--f-texto); letter-spacing: .14em; text-transform: uppercase; margin-top: 18px; }
+  .hero__sello strong { font: 400 2.4rem/1 var(--f-display); margin-bottom: 16px; }
+  .hero__sello small { font-size: .5em; vertical-align: .7em; }
+
+  /* Borde de servilleta: ondas que bajan a la crema del menú. */
+  .hero__borde {
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 22px;
+    background: radial-gradient(circle at 18px 26px, var(--crema) 17px, transparent 18px) 0 0 / 36px 22px repeat-x;
+  }
+
+  /* Estado: cápsula clara sobre el rojo. */
+  .hero :global(.estado--hero) {
+    display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border-radius: 999px;
+    background: rgb(0 0 0 / 20%); color: #fff; font-size: .95rem; line-height: 1.3;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
+  }
+
+  @media (min-width: 900px) {
+    .hero__in { grid-template-columns: 1.05fr .95fr; align-items: center; gap: 40px; }
+    .hero__foto { margin: 0; }
+    .hero__sello { width: 124px; }
+    .hero__sello strong { font-size: 2.9rem; }
+  }
+</style>

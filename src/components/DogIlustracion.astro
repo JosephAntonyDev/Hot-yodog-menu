@@ -1,0 +1,57 @@
+---
+/**
+ * Hot dog dibujado con el trazo de la marca (contorno tinta). Muestra los
+ * ingredientes reales de cada uno: no es foto, así no se confunde un hot dog
+ * con otro. Decorativo (aria-hidden).
+ */
+interface Props {
+  ingredientes: readonly string[];
+  class?: string;
+}
+const { ingredientes, class: clase } = Astro.props;
+const tiene = (n: string) => ingredientes.includes(n);
+const ink = '#25231F';
+// Posiciones fijas (no aleatorias) para que el dibujo sea idéntico en cada build.
+const xs = [34, 58, 84, 108, 130];
+---
+<svg class={clase} viewBox="0 0 160 96" aria-hidden="true">
+  <ellipse cx="80" cy="88" rx="62" ry="6" fill="#000" opacity=".12" />
+  <g class="dog__vapor" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" opacity=".35">
+    <path d="M62 14c-5-5 4-7 0-12" /><path d="M80 14c-5-5 4-7 0-12" /><path d="M98 14c-5-5 4-7 0-12" />
+  </g>
+  <!-- pan de atrás -->
+  <path d="M14 58C12 36 28 26 46 26H114C132 26 148 36 146 58Z" fill="#DDA65B" stroke={ink} stroke-width="3.5" stroke-linejoin="round" />
+  <!-- salchicha -->
+  <rect x="8" y="42" width="144" height="20" rx="10" fill="#C4492F" stroke={ink} stroke-width="3.5" />
+  <path d="M24 47H40M60 47H76M96 47H112" stroke="#E07A62" stroke-width="3" stroke-linecap="round" />
+  {tiene('Jamón') && (
+    <path d="M18 44q8-9 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0" fill="none" stroke={ink} stroke-width="9" stroke-linecap="round" />
+  )}
+  {tiene('Jamón') && (
+    <path d="M18 44q8-9 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#F2A7A0" stroke-width="4.5" stroke-linecap="round" />
+  )}
+  {tiene('Pollo') && xs.map((x, i) => (
+    <path d={`M${x - 8} ${30 + (i % 2) * 3}l16 ${i % 2 ? -4 : 4}`} stroke={ink} stroke-width="10" stroke-linecap="round" />
+  ))}
+  {tiene('Pollo') && xs.map((x, i) => (
+    <path d={`M${x - 8} ${30 + (i % 2) * 3}l16 ${i % 2 ? -4 : 4}`} stroke="#F1D3A1" stroke-width="5.5" stroke-linecap="round" />
+  ))}
+  {tiene('Quesillo') && (
+    <path d="M22 33c10 6 16-6 26 0s16 6 26 0 16-6 26 0 16 6 26 0" fill="none" stroke={ink} stroke-width="7" stroke-linecap="round" />
+  )}
+  {tiene('Quesillo') && (
+    <path d="M22 33c10 6 16-6 26 0s16 6 26 0 16-6 26 0 16 6 26 0" fill="none" stroke="#FFFDF6" stroke-width="3.5" stroke-linecap="round" />
+  )}
+  {tiene('Tomate') && [24, 58, 92, 126].map((x, i) => (
+    <circle cx={x + (i % 2) * 6} cy={i % 2 ? 37 : 40} r="5.5" fill="#D7372E" stroke={ink} stroke-width="2.5" />
+  ))}
+  {tiene('Cebolla') && [40, 74, 108, 136].map((x) => (
+    <path d={`M${x - 5} 41a5 5 0 0 1 10 0`} fill="none" stroke={ink} stroke-width="5.5" stroke-linecap="round" />
+  ))}
+  {tiene('Cebolla') && [40, 74, 108, 136].map((x) => (
+    <path d={`M${x - 5} 41a5 5 0 0 1 10 0`} fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+  ))}
+  <!-- pan de enfrente -->
+  <path d="M10 56C10 72 24 80 44 80H116C136 80 150 72 150 56Z" fill="#E9B872" stroke={ink} stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M34 70H62" stroke="#F6D7A2" stroke-width="3" stroke-linecap="round" />
+</svg>

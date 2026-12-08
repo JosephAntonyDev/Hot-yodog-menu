@@ -1,0 +1,30 @@
+---
+/**
+ * /menu/N: la carta con un diseño fijo. Es lo que abre el QR de cada imagen
+ * descargable. Los números vienen de MENUS (src/data/temporada.ts) y no se cambian.
+ */
+import CartaLayout from '../../layouts/CartaLayout.astro';
+import HojaCarta from '../../components/carta/HojaCarta.astro';
+import { COLOR_TEMA, MENUS, type MenuNumerado } from '../../data/temporada.ts';
+import { negocio } from '../../data/negocio.ts';
+import { ICONOS } from '../../lib/iconos.ts';
+
+export function getStaticPaths() {
+  return MENUS.map((m) => ({ params: { n: String(m.n) }, props: { m } }));
+}
+const { m } = Astro.props as { m: MenuNumerado };
+const clases = ['menu-page', m.tema !== 'classic' && `theme-${m.tema}`, !m.promo && 'no-promo'].filter(Boolean).join(' ');
+---
+<CartaLayout
+  titulo={`Menú${m.temporada === 'navidad' ? ' navideño' : ''} · Hot Yo’dog`}
+  descripcion={`Carta de ${negocio.nombre}: hot dogs al vapor estilo Tapachula, precios, horario y pedidos por WhatsApp.`}
+  temporada={m.temporada}
+  colorTema={COLOR_TEMA[m.tema]}
+  claseBody={clases}
+>
+  <HojaCarta temporada={m.temporada} tema={m.tema} />
+  <a class="pedir-en-linea" href="/#menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={ICONOS.bolsa} /></svg>
+    Arma tu pedido
+  </a>
+</CartaLayout>

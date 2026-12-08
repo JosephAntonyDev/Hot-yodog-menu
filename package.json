@@ -1,0 +1,35 @@
+{
+  "name": "hot-yodog-menu",
+  "private": true,
+  "type": "module",
+  "version": "2.0.0",
+  "description": "Menú de Hot Yo’dog para pedir por WhatsApp. Astro + React.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "imagenes": "node generate-social.mjs",
+    "verificar": "node verify.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "astro": "^7.4.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "jsqr": "^1.4.0",
+    "opentype.js": "^1.3.4",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5",
+    "typescript": "^6.0.3"
+  }
+}
