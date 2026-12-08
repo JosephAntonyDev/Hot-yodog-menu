@@ -33,7 +33,7 @@ if (promo.activa) assert(ahorroPromo > 0, `La promoción ($${promo.precio}) no a
 
 // ---------- Enlaces, imágenes y estilos de cada página ----------
 const redes = Object.values(negocio.redes).filter(Boolean);
-const HOSTS = new Set(['wa.me', 'www.google.com', new URL(SITIO).hostname, ...redes.map((r) => new URL(r).hostname)]);
+const HOSTS = new Set(['wa.me', new URL(negocio.direccion.mapa).hostname, new URL(SITIO).hostname, ...redes.map((r) => new URL(r).hostname)]);
 function destino(ref) {
   const limpio = ref.split('#')[0].split('?')[0];
   if (limpio === '/') return 'dist/index.html';

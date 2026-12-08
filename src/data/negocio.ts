@@ -38,7 +38,7 @@ export const negocio = {
 
   direccion: {
     lineas: direccion,
-    mapa: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion.join(', '))}`,
+    mapa: 'https://maps.app.goo.gl/5igZDzz9zhQn4t8aA', // ubicación exacta del puesto en Google Maps
   },
 
   zonaHoraria: 'America/Mexico_City', // Chiapas: hora del centro, sin horario de verano
