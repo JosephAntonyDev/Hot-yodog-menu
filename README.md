@@ -32,7 +32,7 @@ Si cambias algo que también sale en las **imágenes descargables** (precios, pr
 
 - Cada botón «Agregar» es también un enlace a WhatsApp: si el JavaScript no carga, el cliente igual puede pedir ese producto.
 - Con JavaScript, el botón se vuelve un contador (− 1 +) y aparece abajo la barra «Ver mi pedido».
-- En la hoja del pedido se pide: nombre, a domicilio o paso a recoger, dirección (solo a domicilio), forma de pago, con cuánto paga (solo efectivo) y notas.
+- En la hoja del pedido solo el **nombre** es obligatorio. Lo demás es opcional: a domicilio o paso a recoger, dirección (si no la escribe, el mensaje dice que mandará su ubicación por WhatsApp), forma de pago, con cuánto paga (solo efectivo) y notas.
 - Si pidió un combinado sin refresco, se sugiere **una sola vez** «Hazlo combo» (ahorra $10).
 - Fuera de horario se puede mandar un **pedido anticipado**: el mensaje lo dice.
 - El carrito se guarda en el teléfono del cliente (no su nombre ni su dirección).

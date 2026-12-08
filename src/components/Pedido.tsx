@@ -174,7 +174,7 @@ export default function Pedido({ catalogo, whatsapp, horario, zona, cerrados, me
     t.push('', `*Total: ${fmt(total)}*${entrega === 'domicilio' ? ' + envío' : ''}`);
     t.push(`*Entrega:* ${entrega === 'domicilio' ? 'A domicilio' : 'Paso a recoger'}`);
     if (nombre.trim()) t.push(`*Nombre:* ${nombre.trim()}`);
-    if (entrega === 'domicilio' && direccion.trim()) t.push(`*Dirección:* ${direccion.trim()}`);
+    if (entrega === 'domicilio') t.push(direccion.trim() ? `*Dirección:* ${direccion.trim()}` : '*Dirección:* te comparto mi ubicación por aquí');
     if (pago) t.push(`*Pago:* ${pago}${efectivo && pagaCon.trim() ? ` (pago con $${pagaCon.trim().replace(/^\$/, '')})` : ''}`);
     if (notas.trim()) t.push(`*Notas:* ${notas.trim()}`);
     return t.join('\n');
@@ -183,8 +183,6 @@ export default function Pedido({ catalogo, whatsapp, horario, zona, cerrados, me
   const validar = () => {
     const e: Partial<Record<Campo, string>> = {};
     if (!nombre.trim()) e.nombre = 'Escribe tu nombre para saber de quién es el pedido.';
-    if (entrega === 'domicilio' && direccion.trim().length < 6) e.direccion = 'Escribe la dirección y alguna referencia.';
-    if (metodosPago.length > 0 && !pago) e.pago = 'Elige cómo vas a pagar.';
     setErrores(e);
     const primero = (['nombre', 'direccion', 'pago'] as Campo[]).find((c) => e[c]);
     if (primero) document.getElementById(`pedido-${primero}`)?.focus();
@@ -266,17 +264,17 @@ export default function Pedido({ catalogo, whatsapp, horario, zona, cerrados, me
             <div className={`campo${errores.nombre ? ' con-error' : ''}`}>
               <label htmlFor="pedido-nombre"><span>Tu nombre</span></label>
               <input id="pedido-nombre" value={nombre} onChange={(e) => { setNombre(e.target.value); setErrores((x) => ({ ...x, nombre: undefined })); }}
-                autoComplete="given-name" maxLength={60} required aria-invalid={!!errores.nombre}
+                autoComplete="name" maxLength={60} required placeholder="¿A nombre de quién va el pedido?" aria-invalid={!!errores.nombre}
                 aria-describedby={errores.nombre ? 'err-nombre' : undefined} />
               {errores.nombre && <em id="err-nombre">{errores.nombre}</em>}
             </div>
             {entrega === 'domicilio' && (
               <div className={`campo${errores.direccion ? ' con-error' : ''}`}>
-                <label htmlFor="pedido-direccion"><span>Dirección y referencias</span></label>
+                <label htmlFor="pedido-direccion"><span>Dirección y referencias <small>(opcional)</small></span></label>
                 <textarea id="pedido-direccion" value={direccion} onChange={(e) => { setDireccion(e.target.value); setErrores((x) => ({ ...x, direccion: undefined })); }}
-                  autoComplete="street-address" rows={2} maxLength={240} required aria-invalid={!!errores.direccion}
+                  autoComplete="street-address" rows={2} maxLength={240} aria-invalid={!!errores.direccion}
                   aria-describedby={errores.direccion ? 'err-direccion' : undefined}
-                  placeholder="Calle, número, colonia y una referencia (portón negro, frente a…)" />
+                  placeholder="Calle, número y colonia, o mándanos tu ubicación por WhatsApp" />
                 {errores.direccion && <em id="err-direccion">{errores.direccion}</em>}
               </div>
             )}
@@ -285,7 +283,7 @@ export default function Pedido({ catalogo, whatsapp, horario, zona, cerrados, me
           {metodosPago.length > 0 && (
             <fieldset className={`opciones opciones--${Math.min(metodosPago.length, 3)}${errores.pago ? ' con-error' : ''}`}
               aria-describedby={errores.pago ? 'err-pago' : undefined}>
-              <legend>¿Cómo pagas?</legend>
+              <legend>¿Cómo pagas? <small>(opcional)</small></legend>
               {metodosPago.map((m, i) => (
                 <label key={m} className={pago === m ? 'activa' : ''}>
                   <input id={i === 0 ? 'pedido-pago' : undefined} type="radio" name="pago" checked={pago === m}

@@ -75,6 +75,7 @@ html[data-con-pedido] body { padding-bottom: 92px; }
 .opciones--2 { grid-template-columns: 1fr 1fr; }
 .opciones--3 { grid-template-columns: repeat(3, 1fr); }
 .opciones legend { padding: 0; margin-bottom: 8px; font-weight: 800; }
+.opciones legend small { font-weight: 600; color: var(--tinta-suave); }
 .opciones label {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 6px 10px;
   border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--linea); background: #fff; font-weight: 700; text-align: center; cursor: pointer;

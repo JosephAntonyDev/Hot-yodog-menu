@@ -47,7 +47,8 @@
 .categoria__titulo small {
   margin-left: auto; font: 800 .75rem/1 var(--f-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-suave);
 }
-.productos { display: grid; gap: 14px; }
+/* Todas las tarjetas de una sección miden lo mismo (la más alta manda). */
+.productos { display: grid; gap: 14px; grid-auto-rows: 1fr; }
 @media (min-width: 700px) { .productos { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1020px) { .productos { grid-template-columns: repeat(3, 1fr); } }
 
@@ -66,9 +67,9 @@
 .producto__dog { width: 92%; height: auto; }
 .producto__arte--foto { background: radial-gradient(circle at 50% 70%, #fff 0%, #fbe3dc 75%); }
 .producto__botella { width: auto; height: 88%; max-height: 96px; object-fit: contain; filter: drop-shadow(0 8px 8px rgb(0 0 0 / 22%)); }
-.producto__cuerpo { display: grid; gap: 8px; min-width: 0; }
+.producto__cuerpo { display: flex; flex-direction: column; gap: 8px; min-width: 0; height: 100%; }
 .producto__sello {
-  justify-self: start; padding: 4px 9px; border-radius: 999px; background: var(--azul-niebla); color: #1f4f6b;
+  align-self: flex-start; padding: 4px 9px; border-radius: 999px; background: var(--azul-niebla); color: #1f4f6b;
   font: 800 .72rem/1.2 var(--f-texto); letter-spacing: .06em; text-transform: uppercase;
 }
 .producto__nombre { font: 400 1.6rem/1.05 var(--f-display); }
@@ -78,7 +79,7 @@
   padding: 3px 9px; border-radius: 8px; background: var(--crema-2); color: var(--tinta-suave);
   font-size: .82rem; font-weight: 600;
 }
-.producto__pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+.producto__pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; flex-wrap: wrap; }
 
 /* ── Control: Agregar → − n + ── */
 .control { display: flex; }
