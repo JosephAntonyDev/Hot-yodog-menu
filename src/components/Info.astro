@@ -9,6 +9,16 @@ const semana = [1, 2, 3, 4, 5, 6, 0].map((d) => {
   const t = negocio.horario.find((x) => x.dia === d);
   return { d, dia: DIAS[d], horas: t ? `${hora12(t.abre)} – ${hora12(t.cierra)}` : 'Cerrado' };
 });
+
+// "Efectivo o transferencia"
+const pagos = negocio.pago.metodos.map((m, i) => (i ? m.toLowerCase() : m));
+const formasDePago = pagos.length > 1 ? `${pagos.slice(0, -1).join(', ')} o ${pagos.at(-1)}` : pagos[0];
+
+const entrega = [
+  negocio.domicilio.disponible && { icono: 'moto', titulo: 'A domicilio', texto: `${negocio.domicilio.nota} Te lo confirmamos por WhatsApp.` },
+  { icono: 'bolsa', titulo: 'Paso a recoger', texto: 'Te avisamos por WhatsApp cuando esté listo.' },
+  formasDePago && { icono: 'pago', titulo: 'Formas de pago', texto: `${formasDePago}.` },
+].filter(Boolean) as { icono: 'moto' | 'bolsa' | 'pago'; titulo: string; texto: string }[];
 ---
 <section class="info" id="visitanos" aria-labelledby="info-titulo">
   <div class="contenedor">
@@ -35,29 +45,70 @@ const semana = [1, 2, 3, 4, 5, 6, 0].map((d) => {
         />
       </article>
 
-      {negocio.domicilio.disponible && (
-        <article class="tarjeta">
-          <h3><Icono nombre="moto" /> A domicilio</h3>
-          <p>{negocio.domicilio.nota}</p>
-          <p>Pídelo por WhatsApp con tu dirección y te confirmamos el costo.</p>
+      <div class="info__lado">
+        <article class="tarjeta tarjeta--donde">
+          <a class="mapa" href={negocio.direccion.mapa} target="_blank" rel="noopener">
+            <svg class="mapa__dibujo" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="600" height="220" fill="#E4F3FC" />
+              <g fill="#FFFBF2">
+                <rect x="-10" y="-10" width="150" height="80" rx="14" />
+                <rect x="170" y="-10" width="130" height="62" rx="14" />
+                <rect x="330" y="-10" width="120" height="44" rx="14" />
+                <rect x="-10" y="110" width="120" height="130" rx="14" />
+                <rect x="140" y="88" width="150" height="70" rx="14" />
+                <rect x="140" y="188" width="150" height="50" rx="14" />
+                <rect x="480" y="120" width="130" height="110" rx="14" />
+                <rect x="470" y="-10" width="140" height="70" rx="14" />
+              </g>
+              <path d="M-20 96 C120 90 260 70 360 84 S520 112 620 96" fill="none" stroke="#E9B872" stroke-width="22" stroke-linecap="round" />
+              <path d="M-20 96 C120 90 260 70 360 84 S520 112 620 96" fill="none" stroke="#FFF5DF" stroke-width="3" stroke-dasharray="14 12" />
+              <path d="M318 -10 L300 240 M120 -10 V240 M450 -10 L470 240" fill="none" stroke="#FFFFFF" stroke-width="12" />
+              <g transform="translate(392 70)">
+                <ellipse cx="0" cy="62" rx="22" ry="7" fill="#25231F" opacity=".18" />
+                <path d="M0 60C-6 44-30 30-30 6a30 30 0 1 1 60 0C30 30 6 44 0 60Z" fill="#A9322A" stroke="#25231F" stroke-width="4" stroke-linejoin="round" />
+                <circle cx="0" cy="6" r="12" fill="#FFF5DF" />
+              </g>
+            </svg>
+            <span class="mapa__pildora">Abrir en el mapa <Icono nombre="flecha" tam={18} /></span>
+          </a>
+          <div class="tarjeta__cuerpo">
+            <h3><Icono nombre="ubicacion" /> Dónde estamos</h3>
+            <address>{negocio.direccion.lineas.map((l) => <span>{l}</span>)}</address>
+          </div>
         </article>
-      )}
 
-      <article class="tarjeta">
-        <h3><Icono nombre="ubicacion" /> Dónde estamos</h3>
-        <address>{negocio.direccion.lineas.map((l) => <span>{l}</span>)}</address>
-        <a class="enlace" href={negocio.direccion.mapa} target="_blank" rel="noopener">Abrir en el mapa <Icono nombre="flecha" tam={18} /></a>
-      </article>
-
-      <article class="tarjeta tarjeta--wa">
-        <h3><Icono nombre="whatsapp" /> Pedidos por WhatsApp</h3>
-        <a class="tarjeta__numero" href={waLink('¡Hola, Hot Yo’dog! Quiero hacer un pedido 🌭')} target="_blank" rel="noopener">{negocio.telefono.visible}</a>
-        <a class="enlace" href={`tel:${negocio.telefono.tel}`}><Icono nombre="telefono" tam={18} /> Llamar al negocio</a>
-        {negocio.redes.facebook && (
-          <a class="enlace" href={negocio.redes.facebook} target="_blank" rel="noopener"><Icono nombre="facebook" tam={18} /> Síguenos en Facebook</a>
-        )}
-      </article>
+        <article class="tarjeta">
+          <h3><Icono nombre="moto" /> Entrega y pago</h3>
+          <ul class="entrega">
+            {entrega.map((e) => (
+              <li>
+                <span class="entrega__icono"><Icono nombre={e.icono} tam={20} /></span>
+                <span><strong>{e.titulo}</strong>{e.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      </div>
     </div>
+
+    <aside class="contacto" aria-labelledby="contacto-titulo">
+      <div class="contacto__texto">
+        <span class="contacto__icono"><Icono nombre="whatsapp" tam={30} /></span>
+        <div>
+          <h3 id="contacto-titulo">¿Se te antojó?</h3>
+          <p>Escríbenos al <a class="contacto__numero" href={waLink('¡Hola, Hot Yo’dog! Quiero hacer un pedido 🌭')} target="_blank" rel="noopener">{negocio.telefono.visible}</a></p>
+        </div>
+      </div>
+      <div class="contacto__botones">
+        <a class="boton boton--crema" href={waLink('¡Hola, Hot Yo’dog! Quiero hacer un pedido 🌭')} target="_blank" rel="noopener">
+          <Icono nombre="whatsapp" /> Pedir por WhatsApp
+        </a>
+        <a class="boton boton--fantasma" href={`tel:${negocio.telefono.tel}`}><Icono nombre="telefono" tam={20} /> Llamar</a>
+        {negocio.redes.facebook && (
+          <a class="boton boton--fantasma" href={negocio.redes.facebook} target="_blank" rel="noopener"><Icono nombre="facebook" tam={20} /> Facebook</a>
+        )}
+      </div>
+    </aside>
   </div>
 </section>
 
@@ -71,30 +122,74 @@ const semana = [1, 2, 3, 4, 5, 6, 0].map((d) => {
 
 <style>
   .info { padding: clamp(40px, 7vw, 76px) 0; background: var(--papel); border-top: 2px dashed var(--linea); }
+
+  /* Dos columnas de la misma altura: horario | ubicación + entrega. Sin huecos. */
   .info__rejilla { display: grid; gap: 14px; margin-top: 22px; }
-  @media (min-width: 760px) { .info__rejilla { grid-template-columns: repeat(2, 1fr); } .tarjeta--horario { grid-row: span 2; } }
-  @media (min-width: 1020px) { .info__rejilla { grid-template-columns: 1.15fr 1fr 1fr; } }
-  .tarjeta { display: grid; align-content: start; gap: 10px; padding: 20px; border-radius: var(--radio); background: var(--crema); }
+  .info__lado { display: flex; flex-direction: column; gap: 14px; }
+  @media (min-width: 820px) {
+    .info__rejilla { grid-template-columns: 1fr 1fr; align-items: stretch; }
+    .info__lado > .tarjeta { flex: 1 1 auto; }
+    /* El horario ocupa toda la altura: los días se reparten parejo. */
+    .tarjeta--horario { grid-template-rows: auto 1fr auto; align-content: stretch; }
+    .tarjeta--horario .semana { align-content: space-evenly; }
+  }
+
+  .tarjeta { display: grid; align-content: start; gap: 12px; padding: 20px; border-radius: var(--radio); background: var(--crema); box-shadow: inset 0 0 0 1px var(--linea); }
   .tarjeta h3 { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; color: var(--tinta); }
   .tarjeta h3 :global(svg) { color: var(--tomate); }
-  .tarjeta p, address { color: var(--tinta-suave); font-style: normal; }
-  address { display: grid; }
-  .enlace {
-    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; justify-self: start;
-    font-weight: 800; color: var(--tomate); text-decoration: underline; text-underline-offset: 4px;
-  }
-  .tarjeta__numero { font: 400 clamp(1.6rem, 6vw, 2rem)/1.1 var(--f-display); color: var(--tomate); text-decoration: none; }
-  .tarjeta--wa { background: var(--tinta); }
-  .tarjeta--wa h3 { color: var(--crema); }
-  .tarjeta--wa h3 :global(svg) { color: #5ee08a; }
-  .tarjeta--wa .tarjeta__numero { color: var(--oro); }
-  .tarjeta--wa .enlace { color: var(--crema); }
+  address { display: grid; color: var(--tinta-suave); font-style: normal; }
 
+  /* Horario */
   .semana { display: grid; gap: 2px; padding: 0; list-style: none; }
   .semana li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 10px; font-variant-numeric: tabular-nums; }
   .semana li span:first-child { font-weight: 700; }
   .semana--cerrado { color: var(--tinta-suave); }
   .semana :global(.semana--hoy) { background: var(--tomate); color: #fff; }
   .semana :global(.semana--hoy) span:first-child::after { content: ' · hoy'; font-weight: 600; opacity: .85; }
-  .tarjeta :global(.estado--info) { margin-top: 6px; font-size: .95rem; color: var(--tinta); }
+  .tarjeta :global(.estado--info) { margin-top: 4px; padding-top: 14px; border-top: 2px dashed var(--linea); font-size: .95rem; color: var(--tinta); }
+
+  /* Dónde estamos: mini mapa ilustrado que abre el mapa real. */
+  .tarjeta--donde { padding: 0; overflow: hidden; gap: 0; }
+  .tarjeta__cuerpo { display: grid; gap: 8px; padding: 18px 20px 20px; }
+  .mapa { position: relative; display: block; height: 150px; color: var(--tomate); text-decoration: none; }
+  .mapa__dibujo { width: 100%; height: 100%; }
+  .mapa__pildora {
+    position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--papel);
+    font-weight: 800; box-shadow: 0 8px 20px -10px rgb(37 35 31 / 45%), inset 0 0 0 2px var(--tomate);
+    transition: background-color .15s ease;
+  }
+  .mapa:hover .mapa__pildora { background: var(--tomate-niebla); }
+  .mapa:focus-visible { outline-offset: -4px; }
+
+  /* Entrega y pago */
+  .entrega { display: grid; gap: 14px; padding: 0; list-style: none; }
+  .entrega li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; color: var(--tinta-suave); font-size: .95rem; line-height: 1.45; }
+  .entrega strong { display: block; color: var(--tinta); font-size: 1rem; }
+  .entrega__icono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tomate-niebla); color: var(--tomate); }
+
+  /* Franja de contacto: el cierre de la página, en el rojo de la portada. */
+  .contacto {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px;
+    margin-top: 14px; padding: clamp(22px, 4vw, 32px); border-radius: var(--radio); color: #fff;
+    background: linear-gradient(160deg, #b8392f 0%, var(--tomate) 50%, var(--tomate-osc) 100%);
+    box-shadow: var(--sombra-alta);
+  }
+  .contacto::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; opacity: .08;
+    background: url('/assets/patron-yoyo.svg') 0 0 / 150px;
+  }
+  .contacto__texto { display: flex; align-items: center; gap: 16px; }
+  .contacto__icono { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: rgb(255 255 255 / 14%); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 30%); }
+  .contacto h3 { font-size: clamp(1.7rem, 5vw, 2.2rem); }
+  .contacto p { color: rgb(255 255 255 / 90%); }
+  .contacto__numero { font-weight: 800; color: var(--oro); text-decoration: none; white-space: nowrap; }
+  .contacto__numero:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .contacto__botones { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 560px) {
+    .contacto__botones { width: 100%; }
+    .contacto__botones .boton--crema { flex: 1 1 100%; }
+    .contacto__botones .boton--fantasma { flex: 1; }
+  }
 </style>
