@@ -32,3 +32,18 @@ import { categorias, promo, visible } from '../data/menu.ts';
     <p class="menu__nota">Precios en pesos mexicanos (MXN).</p>
   </div>
 </section>
+
+<script>
+  // Todas las tarjetas de producto (hot dogs y bebidas) miden lo mismo:
+  // la más alta manda. Se recalcula al cambiar el tamaño de la pantalla.
+  const tarjetas = [...document.querySelectorAll<HTMLElement>('.producto')];
+  const igualar = () => {
+    tarjetas.forEach((t) => (t.style.minHeight = ''));
+    const alto = Math.max(...tarjetas.map((t) => t.getBoundingClientRect().height));
+    tarjetas.forEach((t) => (t.style.minHeight = `${Math.ceil(alto)}px`));
+  };
+  igualar();
+  document.fonts?.ready.then(igualar);
+  let espera = 0;
+  addEventListener('resize', () => { clearTimeout(espera); espera = window.setTimeout(igualar, 120); });
+</script>
