@@ -69,7 +69,7 @@ export const negocio = {
 
   /** Redes: deja '' las que no existan (no se muestran). */
   redes: {
-    facebook: '',
+    facebook: 'https://www.facebook.com/profile.php?id=61593156341221',
     instagram: '',
     tiktok: '',
   },

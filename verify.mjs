@@ -32,7 +32,8 @@ for (const p of productos) assert(Number.isInteger(p.precio) && p.precio > 0, `$
 if (promo.activa) assert(ahorroPromo > 0, `La promoción ($${promo.precio}) no ahorra nada frente a $${precioSeparado} por separado`);
 
 // ---------- Enlaces, imágenes y estilos de cada página ----------
-const HOSTS = new Set(['wa.me', 'www.google.com', new URL(SITIO).hostname]);
+const redes = Object.values(negocio.redes).filter(Boolean);
+const HOSTS = new Set(['wa.me', 'www.google.com', new URL(SITIO).hostname, ...redes.map((r) => new URL(r).hostname)]);
 function destino(ref) {
   const limpio = ref.split('#')[0].split('?')[0];
   if (limpio === '/') return 'dist/index.html';
@@ -93,6 +94,9 @@ assert.equal(ld['@type'], 'Restaurant', 'JSON-LD: tipo');
 assert.equal(ld.telephone, negocio.telefono.tel, 'JSON-LD: teléfono');
 assert.equal(ld.address?.postalCode, '29080', 'JSON-LD: código postal');
 assert.equal(ld.url, `${SITIO}/`, 'JSON-LD: url');
+assert.deepEqual(ld.sameAs, redes, 'JSON-LD: redes sociales');
+assert.equal(ld.paymentAccepted, negocio.pago.metodos.join(', '), 'JSON-LD: formas de pago');
+for (const r of redes) assert(index.includes(`href="${r.replaceAll('&', '&amp;')}"`) || index.includes(`href="${r}"`), `index: falta el enlace a ${r}`);
 
 // ---------- Imágenes para compartir ----------
 const meta = async (f) => sharp(f).metadata();

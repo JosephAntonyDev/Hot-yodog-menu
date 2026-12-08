@@ -27,6 +27,8 @@ const jsonLd = {
   servesCuisine: ['Hot dogs', 'Comida mexicana'],
   priceRange: '$',
   acceptsReservations: false,
+  paymentAccepted: negocio.pago.metodos.join(', '),
+  sameAs: Object.values(negocio.redes).filter(Boolean),
   address: {
     '@type': 'PostalAddress',
     streetAddress: negocio.direccion.lineas[0],

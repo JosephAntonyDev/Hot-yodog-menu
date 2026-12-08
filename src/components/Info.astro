@@ -53,6 +53,9 @@ const semana = [1, 2, 3, 4, 5, 6, 0].map((d) => {
         <h3><Icono nombre="whatsapp" /> Pedidos por WhatsApp</h3>
         <a class="tarjeta__numero" href={waLink('¡Hola, Hot Yo’dog! Quiero hacer un pedido 🌭')} target="_blank" rel="noopener">{negocio.telefono.visible}</a>
         <a class="enlace" href={`tel:${negocio.telefono.tel}`}><Icono nombre="telefono" tam={18} /> Llamar al negocio</a>
+        {negocio.redes.facebook && (
+          <a class="enlace" href={negocio.redes.facebook} target="_blank" rel="noopener"><Icono nombre="facebook" tam={18} /> Síguenos en Facebook</a>
+        )}
       </article>
     </div>
   </div>
