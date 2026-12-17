@@ -176,19 +176,17 @@ await icono(32,'favicon-32.png');
 
 // ---------- Imagen para compartir (WhatsApp, Facebook): 1200 × 630, < 300 KB ----------
 {
-  const xmas=TEMPORADA_ACTIVA==='navidad',W=1200,H=630;
-  const logoClaro=xmas?art.navidad.claro:art.normal.claro;
+  const W=1200,H=630;
+  const logoClaro=art.normal.claro;
   let fondo=`<defs><linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#B8392F"/><stop offset=".55" stop-color="${colors.tomato}"/><stop offset="1" stop-color="#8E2A23"/></linearGradient>`+
     `<pattern id="p" width="150" height="150" patternUnits="userSpaceOnUse"><g transform="scale(.625)" opacity=".07">${strip(fs.readFileSync(`${assets}/patron-yoyo.svg`,'utf8'))}</g></pattern></defs>`+
     `<rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#p)"/>`;
-  if(xmas)fondo+=snowfall(W,H,60,colors.cream,0.3,12,[[50,120,640,600]])+lights(-20,600,6,30,7,{wire:navidad.pineDeep,size:1.1})+lights(600,1220,6,30,7,{wire:navidad.pineDeep,size:1.1});
-  fondo+=`<g transform="translate(60 ${xmas?92:70}) scale(.5)">${strip(logoClaro)}</g>`;
-  fondo+=text('Hot dogs al vapor,',62,330,66,'#FFFFFF','left','display',540)+text('estilo Tapachula.',62,404,66,colors.cream,'left','display',540);
-  fondo+=`<rect x="62" y="462" width="420" height="64" rx="32" fill="${colors.cream}"/>`+text('Pide por WhatsApp',96,505,30,colors.tomato,'left','display',360);
-  fondo+=text(`${days} · ${espacios(turnos[0].horas)}`,62,580,24,colors.cream,'left','body',600);
+  fondo+=`<g transform="translate(60 75) scale(.5)">${strip(logoClaro)}</g>`;
+  fondo+=text('Hot dogs al vapor',62,330,66,'#FFFFFF','left','display',540)+text('estilo Tapachula',62,404,66,colors.cream,'left','display',540);
+  fondo+=text('¡Pide por WhatsApp!',62,512,43,colors.cream,'left','display',535);
   if(/NaN|undefined/.test(fondo))throw Error('og-image: SVG inválido');
-  const foto=await sharp('src/assets/fotos/hotdog-coca.png').resize({width:560}).png().toBuffer();
-  await sharp(Buffer.from(svg(W,H,fondo))).composite([{input:foto,left:628,top:190}]).jpeg({quality:80,mozjpeg:true}).toFile('public/og-image.jpg');
+  const foto=await sharp('src/assets/fotos/hotdog-coca.png').resize({width:565}).png().toBuffer();
+  await sharp(Buffer.from(svg(W,H,fondo))).composite([{input:foto,left:618,top:130}]).jpeg({quality:80,mozjpeg:true}).toFile('public/og-image.jpg');
   const kb=Math.round(fs.statSync('public/og-image.jpg').size/1024);
   if(kb>=300)throw Error(`og-image.jpg pesa ${kb} KB: WhatsApp puede no mostrarla (máximo recomendado 300 KB).`);
   console.log(`og-image.jpg: ${kb} KB`);
